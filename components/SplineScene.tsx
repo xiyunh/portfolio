@@ -12,6 +12,14 @@ type Modal =
 // The scene's own actions point at my old Google Sites galleries. The scene
 // runs in-page, so we intercept every link it opens and keep visitors here:
 // known pages route internally, retired galleries get an in-site panel.
+// old-site categories that now live in the gallery below the scene
+const SCROLL_TARGETS: [RegExp, string][] = [
+  [/drawings|digital|mixed-media|2D-Media\/other-1/, "art-drawings"],
+  [/sculptures|science-art|3D-Media\/other-2/, "art-sculpture"],
+  [/architecture/, "art-builds"],
+  [/photography|outfits|featured-artworks|random/, "art-odds"],
+];
+
 const INTERNAL_ROUTES: [RegExp, string][] = [
   [/star-compass/, "/projects/star-compass"],
   [/robotic-orchestra/, "/projects/orchestra"],
@@ -37,6 +45,12 @@ export default function SplineScene({ url }: { url: string }) {
         for (const [re, to] of INTERNAL_ROUTES) {
           if (re.test(href)) {
             router.push(to);
+            return null;
+          }
+        }
+        for (const [re, id] of SCROLL_TARGETS) {
+          if (re.test(href)) {
+            document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
             return null;
           }
         }

@@ -82,6 +82,70 @@ export const skillGroups: SkillGroup[] = [
   },
 ];
 
+export type ArtPiece = {
+  title: string;
+  medium: string;
+  image: string;
+  w: number;
+  h: number;
+};
+
+export type ArtCategory = { id: string; label: string; items: ArtPiece[] };
+
+// the /art gallery — grouped the way the old site's vending machine was
+export const artGallery: ArtCategory[] = [
+  {
+    id: "art-drawings",
+    label: "Drawings & Digital",
+    items: [
+      { title: "Heart Study", medium: "graphite", image: "/art/heart-study.jpg", w: 662, h: 800 },
+      { title: "Sailor Moon", medium: "colored pencil", image: "/art/sailor-moon.jpg", w: 646, h: 746 },
+      { title: "Reversible Octopi", medium: "colored pencil", image: "/art/octopus-plushies.jpg", w: 420, h: 436 },
+      { title: "Handsome Squidward", medium: "digital", image: "/art/handsome-squidward.jpg", w: 494, h: 512 },
+      { title: "Apron", medium: "digital", image: "/art/apron-illustration.jpg", w: 1600, h: 1118 },
+    ],
+  },
+  {
+    id: "art-sculpture",
+    label: "Sculpture & Craft",
+    items: [
+      { title: "Hummingbird", medium: "papier-mache", image: "/art/hummingbird.jpg", w: 556, h: 484 },
+      { title: "Starry Night", medium: "clay relief", image: "/art/starry-night-relief.jpg", w: 674, h: 642 },
+      { title: "Koi", medium: "relief print block", image: "/art/koi-print.jpg", w: 674, h: 642 },
+      { title: "Blossom Dragon", medium: "origami & clay", image: "/art/origami-dragon.jpg", w: 674, h: 880 },
+      { title: "Paper Bouquets", medium: "origami", image: "/art/paper-bouquets.jpg", w: 268, h: 440 },
+      { title: "Lantern", medium: "assemblage", image: "/art/lantern.jpg", w: 652, h: 820 },
+    ],
+  },
+  {
+    id: "art-builds",
+    label: "3D & Game Builds",
+    items: [
+      { title: "Student of Swamp U", medium: "3D print, painted", image: "/art/figurine-painted.jpg", w: 1179, h: 1548 },
+      { title: "Student of Swamp U — sculpt", medium: "Blender", image: "/art/figurine-sculpt.jpg", w: 1179, h: 1440 },
+      { title: "Mansion Build", medium: "Bloxburg", image: "/art/bloxburg-mansion.jpg", w: 1402, h: 384 },
+      { title: "Commission 01", medium: "Roblox Studio", image: "/art/roblox-commission.jpg", w: 1600, h: 789 },
+    ],
+  },
+  {
+    id: "art-design",
+    label: "Design",
+    items: [
+      { title: "bearly — hero", medium: "web design", image: "/art/bearly-hero.jpg", w: 1600, h: 782 },
+      { title: "bearly — collection", medium: "web design", image: "/art/bearly-collection.jpg", w: 1600, h: 821 },
+    ],
+  },
+  {
+    id: "art-odds",
+    label: "Odds & Ends",
+    items: [
+      { title: "Turtle Bread", medium: "bread", image: "/art/turtle-bread.jpg", w: 678, h: 800 },
+      { title: "Blossom Set", medium: "nail art", image: "/art/nail-art.jpg", w: 1179, h: 972 },
+      { title: "Foxtail", medium: "photo", image: "/art/foxtail.jpg", w: 400, h: 392 },
+    ],
+  },
+];
+
 export type Project = {
   slug: string;
   title: string;
