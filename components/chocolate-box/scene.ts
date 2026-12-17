@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import type { ChocolateKind } from "@/lib/chocolates";
-import { buildChocolate, makeMaterials, noiseTexture, paperCup, sugarFlower } from "./confections";
+import { buildChocolate, coffeeBean, lilyLeaf, makeMaterials, noiseTexture, paperCup, roseLily } from "./confections";
 
 export type CellRect = { x: number; y: number; w: number; h: number };
 
@@ -33,7 +33,7 @@ type Options = {
 };
 
 const WALL = 0.11;
-const WALL_H = 0.54;
+const WALL_H = 0.64;
 const DIVIDER_H = 0.3;
 const FLOOR_Y = 0.085;
 const FOV = 22;
@@ -126,7 +126,7 @@ export function createBoxScene(opts: Options): BoxScene {
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -250,35 +250,31 @@ export function createBoxScene(opts: Options): BoxScene {
     });
   }
 
-  // ── props on the table ──
+  // ── on the table: spilled coffee beans and a lily ──
   {
-    const bean = new THREE.SphereGeometry(1, 20, 14);
-    const beanMat = new THREE.MeshStandardMaterial({ color: 0x5a3424, roughness: 0.6, bumpMap: paperBump, bumpScale: 0.8 });
-    const petalMat = new THREE.MeshStandardMaterial({ color: 0xe6b9b4, roughness: 0.7, side: THREE.DoubleSide });
-    const spots: [number, number, number][] = [
-      [-outerW / 2 - 0.75, -0.9, 0.4], [-outerW / 2 - 1.25, -0.35, 2.1], [-outerW / 2 - 0.62, 1.25, 1.2],
-      [-outerW / 2 - 1.6, 1.0, 2.8], [-outerW / 2 - 2.3, -1.3, 0.9],
+    const edge = -outerW / 2;
+    // [distance left of the box, z, turn, flat side up?]
+    const beans: [number, number, number, boolean][] = [
+      [0.62, -1.15, 0.4, true], [0.95, -0.72, 2.1, true], [1.5, -1.3, 1.2, false], [0.55, 0.2, 2.8, true],
+      [1.85, -0.35, 0.9, true], [0.7, 1.35, 4.4, true], [1.2, 1.0, 5.3, false], [2.3, 0.75, 3.6, true],
+      [1.75, 1.6, 0.2, true], [2.6, -1.0, 1.7, true], [1.05, 1.75, 2.5, true],
     ];
-    for (const [x, z, rot] of spots) {
-      const b = new THREE.Mesh(bean, beanMat);
-      b.scale.set(0.2, 0.085, 0.12);
-      b.position.set(x, 0.08, z);
-      b.rotation.y = rot;
+    beans.forEach(([dx, z, rot, flatUp], i) => {
+      const b = coffeeBean(i + 40);
+      b.position.set(edge - dx, flatUp ? 0.045 : 0.04, z);
+      b.rotation.set(flatUp ? 0 : Math.PI, rot, flatUp ? 0.06 : 0);
       add(b);
-    }
-    const petals: [number, number, number][] = [
-      [-outerW / 2 - 1.02, 0.5, 0.3], [-outerW / 2 - 2.05, 0.6, 1.9], [-outerW / 2 - 0.7, -1.7, 4.0],
-    ];
-    for (const [x, z, rot] of petals) {
-      const p = new THREE.Mesh(bean, petalMat);
-      p.scale.set(0.13, 0.018, 0.09);
-      p.position.set(x, 0.022, z);
-      p.rotation.set(0.08, rot, 0.05);
-      add(p);
-    }
-    const bloom = sugarFlower(mats, { size: 1.5, seed: 8 });
-    bloom.position.set(-outerW / 2 - 1.55, 0.0, 0.25);
+    });
+    const bloom = roseLily({ size: 1.55, tint: "pink", seed: 8 });
+    bloom.position.set(edge - 1.55, 0, 0.2);
     add(bloom);
+    for (const [rot, s] of [[2.5, 1.5], [3.9, 1.25]] as const) {
+      const leaf = lilyLeaf(rot * 10);
+      leaf.scale.setScalar(s);
+      leaf.position.set(edge - 1.55, 0.01, 0.2);
+      leaf.rotation.y = rot;
+      add(leaf);
+    }
   }
 
   // ── lid ──
@@ -349,32 +345,30 @@ export function createBoxScene(opts: Options): BoxScene {
     card.position.set(lidW * 0.17, lidH + 0.012, lidD * 0.17);
     card.rotation.y = 0.07;
     add(card, lid);
-    // sugar flowers tucked into two corners
-    const clusters: [number, number, number, THREE.Material, THREE.Material][] = [
-      [lidW * 0.36, -lidD * 0.34, 1.9, mats.sugar, mats.sugarDeep],
-      [lidW * 0.22, -lidD * 0.37, 1.3, mats.sugarCream, mats.sugar],
-      [lidW * 0.39, -lidD * 0.2, 1.15, mats.sugarCream, mats.sugarCream],
-      [-lidW * 0.38, lidD * 0.36, 1.6, mats.sugarCream, mats.sugar],
-      [-lidW * 0.26, lidD * 0.39, 1.1, mats.sugar, mats.sugarDeep],
+    // rose lilies tucked into two corners
+    const clusters: [number, number, number, "pink" | "blush" | "white"][] = [
+      [lidW * 0.36, -lidD * 0.34, 1.85, "pink"],
+      [lidW * 0.21, -lidD * 0.37, 1.3, "white"],
+      [lidW * 0.39, -lidD * 0.19, 1.15, "blush"],
+      [-lidW * 0.38, lidD * 0.36, 1.6, "blush"],
+      [-lidW * 0.25, lidD * 0.39, 1.1, "pink"],
     ];
-    clusters.forEach(([x, z, s, o, n], i) => {
-      const f = sugarFlower(mats, { size: s, outer: o, inner: n, seed: i + 2 });
+    clusters.forEach(([x, z, s, tint], i) => {
+      const f = roseLily({ size: s, tint, seed: i + 2 });
       f.position.set(x, lidH, z);
-      f.rotation.y = i * 1.1;
       add(f, lid);
     });
-    const leafGeo = new THREE.SphereGeometry(1, 14, 8);
-    const leaves: [number, number, number][] = [
-      [lidW * 0.29, -lidD * 0.27, 0.6], [lidW * 0.43, -lidD * 0.42, 2.3], [lidW * 0.13, -lidD * 0.4, 3.3],
-      [-lidW * 0.31, lidD * 0.3, 3.8], [-lidW * 0.42, lidD * 0.42, 5.4], [-lidW * 0.19, lidD * 0.42, 0.2],
+    const leaves: [number, number, number, number][] = [
+      [lidW * 0.3, -lidD * 0.3, 2.2, 1.5], [lidW * 0.36, -lidD * 0.34, 5.6, 1.3], [lidW * 0.21, -lidD * 0.37, 3.3, 1.2],
+      [-lidW * 0.38, lidD * 0.36, 5.9, 1.4], [-lidW * 0.3, lidD * 0.38, 0.5, 1.2], [-lidW * 0.38, lidD * 0.36, 4.5, 1.1],
     ];
-    for (const [x, z, r] of leaves) {
-      const l = new THREE.Mesh(leafGeo, mats.leaf);
-      l.scale.set(0.2, 0.012, 0.075);
-      l.position.set(x, lidH + 0.015, z);
-      l.rotation.y = r;
+    leaves.forEach(([x, z, rot, s], i) => {
+      const l = lilyLeaf(i + 60);
+      l.scale.setScalar(s);
+      l.position.set(x, lidH + 0.004 + i * 0.002, z);
+      l.rotation.y = rot;
       add(l, lid);
-    }
+    });
   }
   lid.position.y = LID_CLOSED_Y;
   scene.add(lid);

@@ -51,6 +51,9 @@ export default function ChocolateBox() {
           new Promise((r) => setTimeout(r, 1500)),
         ]);
         const { createBoxScene } = await import("./scene");
+        // phones held upright get a narrower, taller box
+        const stage = stageRef.current;
+        const columns = stage && stage.clientWidth < stage.clientHeight * 0.85 ? BOX_COLUMNS.tall : BOX_COLUMNS.wide;
         if (disposed || !canvasRef.current) return;
         const sync = () => {
           if (!scene) return;
@@ -60,7 +63,7 @@ export default function ChocolateBox() {
         scene = createBoxScene({
           canvas: canvasRef.current,
           kinds: chocolates.map((c) => c.kind),
-          columns: BOX_COLUMNS,
+          columns,
           serif: family,
           cardLines: ["A little something for you", `from ${site.firstName}`],
           onLayout: () => sync(),
@@ -169,7 +172,7 @@ export default function ChocolateBox() {
 
   return (
     <section
-      aria-label="A box of chocolates — each one opens a piece of work"
+      aria-label="A box of chocolates. Each one opens a piece of art."
       className={`${serif.variable} relative h-[100svh] min-h-[560px] overflow-hidden bg-[#e3d2c8] pt-16 text-[#3a2015] select-none`}
     >
       {/* keeps the site's dark nav bar dark over the pale table */}
@@ -179,14 +182,14 @@ export default function ChocolateBox() {
 
         {status === "loading" && (
           <p className="absolute inset-0 flex items-center justify-center font-serif text-lg text-[#8a6a52] italic">
-            wrapping the box …
+            Loading
           </p>
         )}
 
         {/* without WebGL the assortment is still a list you can read and open */}
         {status === "failed" && (
           <div className="absolute inset-0 overflow-y-auto px-6 py-10">
-            <p className="text-center font-serif text-2xl italic">A little something for you — pick a chocolate.</p>
+            <p className="text-center font-serif text-2xl italic">Pick a chocolate.</p>
             <ul className="mx-auto mt-8 grid max-w-2xl grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-3">
               {chocolates.map((c, i) => (
                 <li key={c.id}>
@@ -222,7 +225,7 @@ export default function ChocolateBox() {
                   buttons.current[i] = el;
                 }}
                 type="button"
-                aria-label={`${c.title} — ${c.category}`}
+                aria-label={`${c.title}, ${c.short}`}
                 aria-haspopup="dialog"
                 style={{ left: r.x, top: r.y, width: r.w, height: r.h }}
                 className="absolute cursor-pointer touch-manipulation rounded-full outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-[#3a2015] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f1e6d4]"
@@ -266,7 +269,7 @@ export default function ChocolateBox() {
               <div className="relative bg-[#fbf6ec] px-4 pt-2.5 pb-3 text-center shadow-[0_10px_24px_-8px_rgba(58,32,21,0.45),0_2px_4px_rgba(58,32,21,0.18)]">
                 <div aria-hidden className="pointer-events-none absolute inset-[3px] border border-[#c2a063]/70" />
                 <p className="font-serif text-[0.62rem] tracking-[0.28em] text-[#8a6a35] uppercase">
-                  {chocolates[hover].confection}
+                  {chocolates[hover].category}
                 </p>
                 <p className="mt-0.5 font-serif text-[1.12rem] leading-tight font-medium text-[#3a2015]">
                   {chocolates[hover].title}
@@ -286,18 +289,18 @@ export default function ChocolateBox() {
             <AnimatePresence mode="wait">
               {!opened ? (
                 <motion.div key="closed" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex flex-col items-center">
-                  <p className="font-serif text-[1.3rem] leading-tight italic sm:text-[1.5rem]">Lift the lid.</p>
+                  <p className="font-serif text-[1.3rem] leading-tight italic sm:text-[1.5rem]">Open the box</p>
                   <button
                     type="button"
                     onClick={() => open(true)}
                     className="pointer-events-auto mt-1 font-serif text-[0.72rem] tracking-[0.28em] text-[#8a6a52] uppercase underline decoration-[#c2a063] underline-offset-4 transition-colors hover:text-[#3a2015]"
                   >
-                    Skip the unwrapping
+                    Skip
                   </button>
                 </motion.div>
               ) : (
                 <motion.p key="open" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9, duration: 0.6 }} className="font-serif text-[1.3rem] leading-tight italic sm:text-[1.5rem]">
-                  A little something for you — pick a chocolate.
+                  Pick a chocolate.
                 </motion.p>
               )}
             </AnimatePresence>

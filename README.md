@@ -23,20 +23,15 @@ Then open http://localhost:3000.
 
 ### The chocolate box (`/art`)
 
-The top of the Art page is an interactive box of chocolates — each chocolate
-opens a project, an art shelf, or a section like About / Contact.
-**The assortment lives in [`lib/chocolates.ts`](lib/chocolates.ts).**
+The top of the Art page is a box of chocolates. Each chocolate opens one
+artwork from `artGallery` in [`lib/data.ts`](lib/data.ts), so adding, removing
+or reordering art there changes the box as well.
 
-- Add, remove or reorder entries in `chocolates` and the tray re-lays itself
-  out (`BOX_COLUMNS` sets how many sit side by side; a leftover slot shows an
-  empty paper cup).
-- Each entry has a `kind` (which chocolate model to use), a `confection` name
-  for the tag, plus `title`, `category`, `short`, `description`, and optional
-  `images`, `tech`, `links`, `video`.
-- `fromProject("slug", …)` / `fromArt("id", …)` pull the content straight from
-  `projects` / `artGallery` so you only write it once.
-- The 3D models are in `components/chocolate-box/confections.ts`; the box,
-  lid and lighting in `scene.ts`; sounds (synthesized, mutable) in `sound.ts`.
+- [`lib/chocolates.ts`](lib/chocolates.ts) sets which chocolate each piece gets
+  (`assortment`), how many sit in a row (`BOX_COLUMNS`), and has an `extras`
+  list for anything that is not in the gallery.
+- The 3D models are in `components/chocolate-box/confections.ts`, the box, lid
+  and lighting in `scene.ts`, and the sounds in `sound.ts`.
 
 ### Project preview images
 
