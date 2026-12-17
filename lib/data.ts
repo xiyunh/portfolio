@@ -92,7 +92,7 @@ export type ArtPiece = {
 
 export type ArtCategory = { id: string; label: string; items: ArtPiece[] };
 
-// the /art gallery — grouped the way the old site's vending machine was
+// the /art gallery — the art chocolates in lib/chocolates.ts open these shelves
 export const artGallery: ArtCategory[] = [
   {
     id: "art-drawings",
