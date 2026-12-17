@@ -9,8 +9,7 @@ import type { Chocolate, ChocolateLink } from "@/lib/chocolates";
 const youTubeId = (href: string) =>
   href.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([\w-]{6,})/)?.[1] ?? null;
 
-// The card that opens when a chocolate is chosen — laid out like the
-// tasting notes tucked inside a chocolatier's box.
+// The card that opens when a chocolate is chosen.
 export default function TastingCard({
   item,
   number,
@@ -125,7 +124,7 @@ export default function TastingCard({
                 {yt ? (
                   <iframe
                     src={`https://www.youtube-nocookie.com/embed/${yt}`}
-                    title={`${item.title} — video`}
+                    title={`${item.title} video`}
                     allow="accelerometer; encrypted-media; picture-in-picture"
                     allowFullScreen
                     className="h-full w-full"
@@ -138,14 +137,14 @@ export default function TastingCard({
 
             {images.length > 0 ? (
               <div className={yt || item.video ? "mt-3" : ""}>
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#eadfce]">
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#efe6d8] md:aspect-square">
                   <Image
                     key={images[shot]}
                     src={images[shot]}
-                    alt={`${item.title} — image ${shot + 1}`}
+                    alt={images.length > 1 ? `${item.title}, image ${shot + 1}` : item.title}
                     fill
                     sizes="(min-width: 768px) 460px, 92vw"
-                    className="object-cover"
+                    className="object-contain"
                   />
                 </div>
                 {images.length > 1 && (
@@ -165,20 +164,13 @@ export default function TastingCard({
                   </div>
                 )}
               </div>
-            ) : !item.video ? (
-              // no pictures: a typographic plate instead
-              <div className="flex aspect-[16/9] w-full flex-col md:aspect-[4/3] items-center justify-center bg-[#3a2015] text-center text-[#f1e3cf]">
-                <span className="font-serif text-[0.8rem] tracking-[0.4em] text-[#c9a968] uppercase">N° {no}</span>
-                <span className="mt-4 px-6 font-serif text-4xl leading-tight italic sm:text-5xl">{item.confection}</span>
-                <span aria-hidden className="mt-6 h-px w-14 bg-[#c9a968]" />
-              </div>
             ) : null}
           </div>
 
           {/* notes */}
           <div className="flex flex-col">
             <p className="pr-12 font-serif text-[0.82rem] tracking-[0.32em] text-[#8a6a35] uppercase">
-              N° {no} <span className="mx-1.5 text-[#c9b48a]">·</span> {item.category}
+              {no} <span className="mx-1.5 text-[#c9b48a]">·</span> {item.category}
               {item.year && (
                 <>
                   <span className="mx-1.5 text-[#c9b48a]">·</span> {item.year}
@@ -188,17 +180,19 @@ export default function TastingCard({
             <h2 id="tasting-title" className="mt-4 font-serif text-[2.35rem] leading-[1.04] font-medium tracking-[-0.01em] sm:text-[2.9rem]">
               {item.title}
             </h2>
-            <p className="mt-3 font-serif text-xl text-[#8a6a52] italic">{item.confection}</p>
+            <p className="mt-3 font-serif text-xl text-[#8a6a52] italic">{item.short}</p>
 
-            <div className="mt-6 space-y-4 text-[0.95rem] leading-[1.75] text-[#523426]">
-              {item.description.map((p, i) => (
-                <p key={i}>{p}</p>
-              ))}
-            </div>
+            {item.description && item.description.length > 0 && (
+              <div className="mt-6 space-y-4 text-[0.95rem] leading-[1.75] text-[#523426]">
+                {item.description.map((p, i) => (
+                  <p key={i}>{p}</p>
+                ))}
+              </div>
+            )}
 
             {item.tech && item.tech.length > 0 && (
               <div className="mt-8 border-t border-[#c2a063]/45 pt-5">
-                <h3 className="font-serif text-[0.78rem] tracking-[0.32em] text-[#8a6a35] uppercase">Ingredients</h3>
+                <h3 className="font-serif text-[0.78rem] tracking-[0.32em] text-[#8a6a35] uppercase">Made with</h3>
                 <p className="mt-2.5 font-serif text-[1.15rem] leading-relaxed text-[#3a2015]">
                   {item.tech.map((t, i) => (
                     <span key={t}>
@@ -212,8 +206,7 @@ export default function TastingCard({
 
             {item.links && item.links.length > 0 && (
               <div className="mt-6 border-t border-[#c2a063]/45 pt-5">
-                <h3 className="font-serif text-[0.78rem] tracking-[0.32em] text-[#8a6a35] uppercase">Pairs well with</h3>
-                <ul className="mt-3 flex flex-wrap gap-x-7 gap-y-3">
+                <ul className="flex flex-wrap gap-x-7 gap-y-3">
                   {item.links.map((l) => (
                     <li key={l.href + l.label}>{link(l)}</li>
                   ))}

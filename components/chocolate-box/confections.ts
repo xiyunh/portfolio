@@ -107,10 +107,6 @@ export function makeMaterials() {
     nut: new THREE.MeshStandardMaterial({ color: palette.nut, roughness: 0.75, flatShading: true }),
     nutSkin: new THREE.MeshStandardMaterial({ color: 0x7a4a2a, roughness: 0.8, flatShading: true }),
     almond: new THREE.MeshStandardMaterial({ color: 0xb87b45, roughness: 0.6, bumpMap: fineNoise, bumpScale: 0.6 }),
-    sugar: new THREE.MeshStandardMaterial({ color: palette.blush, roughness: 0.7 }),
-    sugarDeep: new THREE.MeshStandardMaterial({ color: 0xdba9a6, roughness: 0.7 }),
-    sugarCream: new THREE.MeshStandardMaterial({ color: 0xf3e4d3, roughness: 0.7 }),
-    leaf: new THREE.MeshStandardMaterial({ color: 0x9aa388, roughness: 0.8 }),
     salt: new THREE.MeshStandardMaterial({ color: 0xfbf7ef, roughness: 0.35, flatShading: true }),
     berry: new THREE.MeshStandardMaterial({ color: 0xc0647a, roughness: 0.9 }),
     cup: new THREE.MeshStandardMaterial({
@@ -251,41 +247,150 @@ function goldFlake(r: () => number, size: number, mat: THREE.Material) {
   return m;
 }
 
-/** a layered sugar flower, like the ones on the lid */
-export function sugarFlower(
-  mats: Mats,
-  opts: { size?: number; outer?: THREE.Material; inner?: THREE.Material; seed?: number } = {},
-) {
-  const size = opts.size ?? 1;
+/**
+ * One petal (or leaf): a curved, pointed blade running along +x.
+ * Colour runs from `mid` down the centre vein to `edge` at the margins.
+ */
+function bladeGeometry(o: {
+  length: number; width: number; cup: number; arch: number; curl: number; ruffle: number;
+  mid: number; edge: number; throat: number; seed: number;
+}) {
+  const nu = 18, nv = 10;
+  const r = rng(o.seed);
+  const phase = r() * 6.28, twist = (r() - 0.5) * 0.25;
+  const pos: number[] = [], col: number[] = [], idx: number[] = [];
+  const cMid = new THREE.Color(o.mid), cEdge = new THREE.Color(o.edge), cThroat = new THREE.Color(o.throat);
+  const c = new THREE.Color();
+  for (let i = 0; i <= nu; i++) {
+    const t = i / nu;
+    // narrow claw at the base, widest a third of the way out, drawn to a point
+    const w = o.width * Math.pow(Math.sin(Math.PI * Math.pow(t, 0.72)), 0.85) * (1 - 0.12 * t) + 0.004;
+    for (let j = 0; j <= nv; j++) {
+      const sgn = (j / nv) * 2 - 1;
+      const e = Math.abs(sgn);
+      const x = o.length * t;
+      const z = sgn * w;
+      let y = o.arch * Math.sin(Math.PI * t * 0.85) - o.curl * Math.pow(t, 3); // rises, then the tip rolls back
+      y += o.cup * e * e * (w / o.width) * (1 - t * 0.6); // margins lift
+      y -= 0.012 * Math.exp(-e * e * 30) * (1 - t); // centre vein
+      y += o.ruffle * e * e * Math.sin(t * 13 + phase + sgn * 1.5); // wavy edge
+      y += twist * z * t;
+      pos.push(x, y, z);
+      c.copy(cMid).lerp(cEdge, Math.pow(e, 1.4) * 0.95 + t * 0.12);
+      c.lerp(cThroat, Math.pow(1 - t, 5) * 0.8);
+      const speck = 1 - 0.05 * r();
+      col.push(c.r * speck, c.g * speck, c.b * speck);
+    }
+  }
+  for (let i = 0; i < nu; i++)
+    for (let j = 0; j < nv; j++) {
+      const a = i * (nv + 1) + j, b = a + nv + 1;
+      idx.push(a, a + 1, b, a + 1, b + 1, b);
+    }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+let petalMat: THREE.MeshStandardMaterial | null = null;
+function bladeMaterial() {
+  petalMat ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, side: THREE.DoubleSide });
+  return petalMat;
+}
+
+export type LilyTint = "pink" | "blush" | "white";
+const tints: Record<LilyTint, [number, number, number]> = {
+  // [centre vein, margin, throat]
+  pink: [0xd9668a, 0xfbe9ee, 0xe9f0cf],
+  blush: [0xeaa3b6, 0xfdf3f3, 0xeef2d6],
+  white: [0xf6dfe2, 0xfffaf5, 0xe6eecb],
+};
+
+/**
+ * A rose lily: the double oriental lily, with whorl on whorl of pointed
+ * petals and no stamens, so the centre is a tight bud rather than pollen.
+ */
+export function roseLily(opts: { size?: number; tint?: LilyTint; seed?: number } = {}) {
   const g = new THREE.Group();
-  const petal = new THREE.SphereGeometry(1, 20, 12);
-  const ring = (count: number, dist: number, len: number, wid: number, lift: number, tilt: number, mat: THREE.Material, off: number) => {
+  const r = rng((opts.seed ?? 1) * 97 + 5);
+  const [mid, edge, throat] = tints[opts.tint ?? "pink"];
+  const mat = bladeMaterial();
+  // count, length, width, lift of the tip (radians), how far the tip rolls back
+  const whorls: [number, number, number, number, number][] = [
+    [6, 0.31, 0.105, 0.1, 0.1],
+    [6, 0.265, 0.098, 0.34, 0.07],
+    [5, 0.21, 0.085, 0.62, 0.045],
+    [4, 0.15, 0.066, 0.95, 0.02],
+    [3, 0.095, 0.046, 1.25, 0],
+  ];
+  let turn = r() * 6.28;
+  whorls.forEach(([count, len, wid, lift, curl], w) => {
+    turn += Math.PI / count + (r() - 0.5) * 0.3;
     for (let i = 0; i < count; i++) {
-      const a = (i / count) * Math.PI * 2 + off;
+      const L = len * (0.9 + r() * 0.2);
+      const geo = bladeGeometry({
+        length: L, width: wid * (0.92 + r() * 0.16), cup: 0.03 + w * 0.012, arch: 0.02 + r() * 0.015,
+        curl: curl * (0.6 + r() * 0.8), ruffle: 0.007 + r() * 0.006, mid, edge, throat, seed: Math.floor(r() * 1e6),
+      });
+      const petal = mesh(geo, mat);
+      petal.rotation.z = lift + (r() - 0.5) * 0.12;
+      petal.rotation.x = (r() - 0.5) * 0.3;
+      petal.position.set(0.012, 0.012 + w * 0.016, 0);
       const holder = new THREE.Group();
-      holder.rotation.y = -a;
-      const p = mesh(petal, mat);
-      p.scale.set(len, 0.022, wid);
-      p.position.set(dist, lift, 0);
-      p.rotation.z = tilt;
-      holder.add(p);
+      holder.rotation.y = turn + (i / count) * Math.PI * 2 + (r() - 0.5) * 0.18;
+      holder.add(petal);
       g.add(holder);
     }
-  };
-  ring(8, 0.19, 0.13, 0.085, 0.03, 0.22, opts.outer ?? mats.sugar, 0);
-  ring(6, 0.115, 0.1, 0.07, 0.065, 0.5, opts.inner ?? mats.sugarDeep, 0.4);
-  ring(5, 0.06, 0.06, 0.045, 0.09, 0.9, opts.inner ?? mats.sugarDeep, 0.9);
-  const bead = new THREE.SphereGeometry(0.018, 10, 8);
-  const r = rng(opts.seed ?? 3);
-  for (let i = 0; i < 7; i++) {
-    const a = r() * 6.28;
-    const d = i === 0 ? 0 : 0.03 * Math.sqrt(r()) + 0.008;
-    const b = mesh(bead, mats.gold);
-    b.position.set(Math.cos(a) * d, 0.115, Math.sin(a) * d);
-    g.add(b);
-  }
-  g.scale.setScalar(size);
+  });
+  g.scale.setScalar(opts.size ?? 1);
   return g;
+}
+
+/** a long lily leaf, lying along +x */
+export function lilyLeaf(seed: number) {
+  const geo = bladeGeometry({
+    length: 0.5, width: 0.07, cup: 0.02, arch: 0.03, curl: 0.03, ruffle: 0.004,
+    mid: 0x5f7a4a, edge: 0x86a06a, throat: 0x6f8a52, seed,
+  });
+  return mesh(geo, bladeMaterial());
+}
+
+/** a roasted coffee bean, flat side (with its crease) facing up */
+export function coffeeBean(seed: number) {
+  const r = rng(seed);
+  const geo = new THREE.SphereGeometry(1, 40, 28);
+  const p = geo.attributes.position as THREE.BufferAttribute;
+  const bend = 0.16 + r() * 0.1;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i);
+    let y = p.getY(i);
+    if (y > 0) {
+      y *= 0.42; // the flat face
+      const d = z - bend * Math.sin(x * 2.6); // the crease wanders in a shallow S
+      y -= 0.34 * Math.exp(-(d * d) / 0.012) * Math.max(0, 1 - Math.pow(Math.abs(x), 4));
+    }
+    p.setXYZ(i, x, y, z);
+  }
+  geo.computeVertexNormals();
+  fixLatheSeam(geo);
+  const m = mesh(geo, coffeeMaterial());
+  m.scale.set(0.15, 0.085, 0.105);
+  return m;
+}
+let coffeeMat: THREE.MeshPhysicalMaterial | null = null;
+function coffeeMaterial() {
+  if (!coffeeMat) {
+    const bump = noiseTexture().clone();
+    bump.repeat.set(3, 3);
+    bump.needsUpdate = true;
+    coffeeMat = new THREE.MeshPhysicalMaterial({
+      color: 0x3a2014, roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.4, bumpMap: bump, bumpScale: 0.5,
+    });
+  }
+  return coffeeMat;
 }
 
 // ── the paper cup every chocolate sits in ────────────────────
@@ -390,7 +495,7 @@ const builders: Record<ChocolateKind, (m: Mats) => THREE.Group> = {
 
   truffle: (m) => {
     const g = new THREE.Group();
-    const geo = new THREE.IcosahedronGeometry(0.31, 5);
+    const geo = new THREE.IcosahedronGeometry(0.29, 5);
     const pos = geo.attributes.position as THREE.BufferAttribute;
     const v = new THREE.Vector3();
     for (let i = 0; i < pos.count; i++) {
@@ -399,12 +504,12 @@ const builders: Record<ChocolateKind, (m: Mats) => THREE.Group> = {
         Math.sin(v.x * 17 + 1.3) * Math.sin(v.y * 13 + 0.4) * Math.sin(v.z * 15 + 2.1) * 0.06 +
         Math.sin(v.x * 37) * Math.sin(v.z * 41 + v.y * 29) * 0.02;
       v.multiplyScalar(1 + n);
-      if (v.y < -0.22) v.y = -0.22; // sits flat
+      if (v.y < -0.2) v.y = -0.2; // sits flat
       pos.setXYZ(i, v.x, v.y, v.z);
     }
     geo.computeVertexNormals();
     const t = mesh(geo, m.cocoa);
-    t.position.y = 0.22;
+    t.position.y = 0.2;
     g.add(t);
     return g;
   },
@@ -441,8 +546,8 @@ const builders: Record<ChocolateKind, (m: Mats) => THREE.Group> = {
     const g = new THREE.Group();
     const base = mesh(domeGeometry(0.33, 0.17, 0.45), m.white);
     g.add(base);
-    const f = sugarFlower(m, { size: 1.02 });
-    f.position.y = 0.16;
+    const f = roseLily({ size: 0.98, tint: "pink", seed: 4 });
+    f.position.y = 0.165;
     g.add(f);
     return g;
   },
@@ -649,6 +754,56 @@ const builders: Record<ChocolateKind, (m: Mats) => THREE.Group> = {
       const x = Math.cos(a) * d, z = Math.sin(a) * d;
       f.position.set(x, domeY(d, r, h, p) + 0.004, z);
       f.lookAt(x * 3, f.position.y + 0.6 - d, z * 3);
+      g.add(f);
+    }
+    return g;
+  },
+  "white-drizzle": (m) => {
+    const g = new THREE.Group();
+    const r = 0.33, h = 0.3, p = 0.8;
+    g.add(mesh(domeGeometry(r, h, p), m.white));
+    const surf = (x: number, z: number) => domeY(Math.hypot(x, z), r, h, p);
+    for (let k = -3; k <= 3; k++) {
+      const z = k * 0.075;
+      const half = Math.sqrt(Math.max(0, 0.3 * 0.3 - z * z));
+      g.add(pipedLine([[-half, z - 0.02], [half, z + 0.02]], surf, 0.011, m.dark));
+    }
+    g.rotation.y = -0.7;
+    return g;
+  },
+
+  "coffee-dome": (m) => {
+    const g = new THREE.Group();
+    const h = 0.29;
+    g.add(mesh(domeGeometry(0.33, h, 0.72), m.milk));
+    const bean = coffeeBean(12);
+    bean.scale.multiplyScalar(0.72);
+    bean.position.y = h + 0.012;
+    bean.rotation.y = 0.5;
+    g.add(bean);
+    return g;
+  },
+
+  "ruby-swirl": (m) => {
+    const g = new THREE.Group();
+    const h = 0.33;
+    const geo = domeGeometry(0.33, h, 1.15, 160);
+    displaceRadial(geo, (theta, y) => {
+      const t = y / h;
+      return 1 + 0.085 * (1 - t * 0.5) * Math.sin(6 * (theta - t * 2.8));
+    });
+    g.add(mesh(geo, m.rose));
+    return g;
+  },
+
+  "dark-heart": (m) => {
+    const g = builders.heart(m);
+    (g.children[0] as THREE.Mesh).material = m.darkGloss;
+    const r = rng(17);
+    for (let i = 0; i < 5; i++) {
+      const f = goldFlake(r, 0.018 + r() * 0.03, m.gold);
+      f.rotation.set(-Math.PI / 2 + (r() - 0.5) * 0.2, 0, r() * 6.28);
+      f.position.set(-0.1 + r() * 0.14, 0.283 + i * 0.001, -0.14 + r() * 0.12);
       g.add(f);
     }
     return g;
