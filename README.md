@@ -1,6 +1,6 @@
 # Portfolio
 
-A dark, minimal portfolio site with a numbered project showcase. Built with Next.js (App Router), Tailwind CSS v4, and Motion.
+A dark, minimal portfolio site with a numbered project showcase. Built with Next.js (App Router), Tailwind CSS v4, Motion, and three.js.
 
 ## Run it
 
@@ -20,6 +20,23 @@ Then open http://localhost:3000.
   year, tech list, and optional `live` / `source` links. Set `featured: true`
   to show it on the home page; every entry appears on `/projects`.
 - `experience` — work history for the timeline section
+
+### The chocolate box (`/art`)
+
+The top of the Art page is an interactive box of chocolates — each chocolate
+opens a project, an art shelf, or a section like About / Contact.
+**The assortment lives in [`lib/chocolates.ts`](lib/chocolates.ts).**
+
+- Add, remove or reorder entries in `chocolates` and the tray re-lays itself
+  out (`BOX_COLUMNS` sets how many sit side by side; a leftover slot shows an
+  empty paper cup).
+- Each entry has a `kind` (which chocolate model to use), a `confection` name
+  for the tag, plus `title`, `category`, `short`, `description`, and optional
+  `images`, `tech`, `links`, `video`.
+- `fromProject("slug", …)` / `fromArt("id", …)` pull the content straight from
+  `projects` / `artGallery` so you only write it once.
+- The 3D models are in `components/chocolate-box/confections.ts`; the box,
+  lid and lighting in `scene.ts`; sounds (synthesized, mutable) in `sound.ts`.
 
 ### Project preview images
 
