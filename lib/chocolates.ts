@@ -36,7 +36,14 @@ export type ChocolateKind =
   | "pyramid" // dark pyramid, raspberry crumb
   | "heart" // pink heart
   | "dark-heart" // dark heart, gold leaf
-  | "caramel-cup"; // dark cup of caramel
+  | "caramel-cup" // dark cup of caramel
+  // sculpted pieces, from public/models/choc-*.bin
+  | "sculpted-swirl" // milk whirl
+  | "berry-dome" // dark dome, white berries and piping
+  | "lily-square" // milk square with a lily in relief
+  | "pearl-square" // dark square scattered with white pearls
+  | "blossom" // open flower
+  | "rosette"; // white rosette, caramel tip
 
 export type ChocolateLink = { label: string; href: string };
 
@@ -62,10 +69,10 @@ export type Chocolate = {
 
 /** Which chocolate goes in each slot, left to right, top to bottom. */
 const assortment: ChocolateKind[] = [
-  "dome-drizzle", "flower", "nut-square", "gilded", "heart",
-  "ridged", "shell", "truffle", "white-drizzle", "square-gold",
-  "pearl", "swirl", "hex", "coffee-dome", "pyramid",
-  "nut-dome", "bar-drizzle", "caramel-cup", "ruby-swirl", "dark-heart",
+  "dome-drizzle", "flower", "lily-square", "sculpted-swirl", "heart",
+  "ridged", "shell", "berry-dome", "white-drizzle", "square-gold",
+  "pearl-square", "swirl", "hex", "coffee-dome", "blossom",
+  "nut-dome", "rosette", "caramel-cup", "ruby-swirl", "dark-heart",
 ];
 
 const extras: Chocolate[] = [];
