@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import type { ChocolateKind } from "@/lib/chocolates";
-import { buildChocolate, coffeeBean, lilyLeaf, makeMaterials, noiseTexture, paperCup, roseLily } from "./confections";
+import { buildChocolate, coffeeBean, lilyLeaf, loadLilies, makeMaterials, noiseTexture, paperCup, roseLily } from "./confections";
 
 export type CellRect = { x: number; y: number; w: number; h: number };
 
@@ -495,6 +495,8 @@ export function createBoxScene(opts: Options): BoxScene {
   }
 
   resize();
+  // the lily models arrive a moment later; draw again once they are in
+  loadLilies().then(invalidate, () => {});
 
   return {
     resize,
