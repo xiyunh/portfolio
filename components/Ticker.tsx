@@ -1,19 +1,15 @@
-const phrases = [
-  "design",
-  "engineering",
-  "creativity",
-  "leadership",
-  "detail-oriented",
-  "hardware & software",
-  "startups",
-];
+import { places } from "@/lib/data";
 
-// endless scrolling text strip between sections
+// endless scrolling strip of the places I've worked and built projects at
 export default function Ticker() {
+  if (places.length === 0) return null;
+  // repeat a short list so one pass is always wider than the screen
+  const repeats = Math.max(1, Math.ceil(8 / places.length));
+  const items = Array.from({ length: repeats }, () => places).flat();
   const run = (
     <>
-      {phrases.map((p, i) => (
-        <span key={p} className="inline-flex items-center">
+      {items.map((p, i) => (
+        <span key={i} className="inline-flex items-center">
           <span className="px-6">{p}</span>
           <span className={i % 2 === 0 ? "text-accent" : "text-accent-2"}>✦</span>
         </span>
@@ -21,8 +17,9 @@ export default function Ticker() {
     </>
   );
   return (
-    <div aria-hidden className="marquee border-y border-line py-4 select-none">
-      <div className="ticker-track font-mono text-xs tracking-[0.3em] whitespace-nowrap text-muted uppercase">
+    <div className="marquee border-y border-line py-4 select-none">
+      <p className="sr-only">Places I have worked and built projects at: {places.join(", ")}.</p>
+      <div aria-hidden className="ticker-track font-mono text-xs tracking-[0.3em] whitespace-nowrap text-muted uppercase">
         <span>{run}</span>
         <span>{run}</span>
       </div>

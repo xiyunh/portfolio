@@ -78,7 +78,6 @@ export const chocolates: Chocolate[] = [
       category: shelf.label,
       short: piece.medium,
       images: [piece.image],
-      links: [{ label: `More ${shelf.label.toLowerCase()}`, href: `#${shelf.id}` }],
     })),
   ),
   ...extras,
