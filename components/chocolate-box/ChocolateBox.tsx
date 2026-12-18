@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BOX_COLUMNS, chocolates } from "@/lib/chocolates";
-import { site } from "@/lib/data";
 import type { BoxScene, CellRect } from "./scene";
 import { loadMuted, playClose, playHover, playLid, playPress, setMuted, unlock } from "./sound";
 import TastingCard from "./TastingCard";
@@ -65,11 +64,7 @@ export default function ChocolateBox() {
           kinds: chocolates.map((c) => c.kind),
           columns,
           serif: family,
-          card: {
-            heading: "My art portfolio",
-            text: ["Each chocolate holds one piece.", "Pick one to see it."],
-            signature: site.name,
-          },
+          card: { heading: "My art portfolio", text: [], signature: "" },
           onLayout: () => sync(),
         });
         sceneRef.current = scene;
