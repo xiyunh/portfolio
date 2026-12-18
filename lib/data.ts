@@ -17,6 +17,14 @@ export const site = {
   ],
 };
 
+// places I've worked or built projects at — shown in the scrolling strip
+// on the home page. Add or reorder freely.
+export const places: string[] = [
+  "UCLA",
+  "Rocket Project UCLA",
+  "Penn Engineering Summer Academy",
+];
+
 export type Skill = {
   name: string;
   /** simple-icons export name (e.g. "siPython"), "custom:<key>", or "mono:<letters>" */
@@ -92,7 +100,7 @@ export type ArtPiece = {
 
 export type ArtCategory = { id: string; label: string; items: ArtPiece[] };
 
-// the /art gallery — the art chocolates in lib/chocolates.ts open these shelves
+// the art shown on /art — one chocolate per piece (see lib/chocolates.ts)
 export const artGallery: ArtCategory[] = [
   {
     id: "art-drawings",

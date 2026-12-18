@@ -28,7 +28,8 @@ type Options = {
   columns: number;
   /** CSS font-family used for the gift card on the lid */
   serif: string;
-  cardLines: [string, string];
+  /** the card on the lid: heading, one or two lines of text, signature */
+  card: { heading: string; text: string[]; signature: string };
   onLayout: () => void;
 };
 
@@ -86,7 +87,7 @@ function contactTexture() {
   return new THREE.CanvasTexture(c);
 }
 
-function cardTexture(serif: string, lines: [string, string]) {
+function cardTexture(serif: string, card: Options["card"]) {
   const c = document.createElement("canvas");
   c.width = 900;
   c.height = 600;
@@ -98,17 +99,20 @@ function cardTexture(serif: string, lines: [string, string]) {
   ctx.strokeRect(34, 34, 832, 532);
   ctx.lineWidth = 1.5;
   ctx.strokeRect(48, 48, 804, 504);
-  ctx.fillStyle = "#2f1a10";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.font = `italic 600 78px ${serif}, Georgia, serif`;
-  ctx.fillText(lines[0], 450, 250);
+  const top = card.text.length > 1 ? 170 : 195;
+  ctx.fillStyle = "#2f1a10";
+  ctx.font = `italic 600 84px ${serif}, Georgia, serif`;
+  ctx.fillText(card.heading, 450, top);
   ctx.fillStyle = "#c2a063";
-  ctx.fillRect(400, 322, 100, 2);
+  ctx.fillRect(400, top + 68, 100, 2);
+  ctx.fillStyle = "#3f271a";
+  ctx.font = `500 44px ${serif}, Georgia, serif`;
+  card.text.forEach((line, i) => ctx.fillText(line, 450, top + 135 + i * 56));
   ctx.fillStyle = "#5e4030";
-  ctx.font = `600 34px ${serif}, Georgia, serif`;
-  const spaced = lines[1].toUpperCase().split("").join("\u200a\u200a");
-  ctx.fillText(spaced, 450, 392);
+  ctx.font = `600 30px ${serif}, Georgia, serif`;
+  ctx.fillText(card.signature.toUpperCase().split("").join("\u200a\u200a"), 450, 478);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
@@ -292,7 +296,7 @@ export function createBoxScene(opts: Options): BoxScene {
     box(0.014, 0.003, lidD - bi * 2, foil, -lidW / 2 + bi, by, 0, lid);
     box(0.014, 0.003, lidD - bi * 2, foil, lidW / 2 - bi, by, 0, lid);
     // satin ribbon, wrapped both ways and tied off-centre
-    const rx = -lidW * 0.2, rz = -lidD * 0.18, rw = 0.34;
+    const rx = lidW * 0.2, rz = -lidD * 0.18, rw = 0.34;
     box(rw, lidH + 0.012, lidD + 0.012, satin, rx, lidH / 2 + 0.004, 0, lid);
     box(lidW + 0.012, lidH + 0.016, rw, satin, 0, lidH / 2 + 0.004, rz, lid);
     const bow = new THREE.Group();
@@ -335,23 +339,23 @@ export function createBoxScene(opts: Options): BoxScene {
     bow.rotation.y = 0.18;
     add(bow, lid);
     // gift card
-    const cw = Math.min(2.0, lidW * 0.46), ch = cw * (2 / 3);
-    const tex = cardTexture(opts.serif, opts.cardLines);
+    const cw = Math.min(2.3, lidW * 0.5), ch = cw * (2 / 3);
+    const tex = cardTexture(opts.serif, opts.card);
     disposables.push(tex);
     const card = new THREE.Mesh(
       new THREE.BoxGeometry(cw, 0.012, ch),
       [cream, cream, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 }), cream, cream, cream],
     );
-    card.position.set(lidW * 0.17, lidH + 0.012, lidD * 0.17);
-    card.rotation.y = 0.07;
+    card.position.set(-lidW * 0.2, lidH + 0.012, lidD * 0.15);
+    card.rotation.y = -0.06;
     add(card, lid);
     // rose lilies tucked into two corners
     const clusters: [number, number, number, "pink" | "blush" | "white"][] = [
-      [lidW * 0.36, -lidD * 0.34, 1.85, "pink"],
-      [lidW * 0.21, -lidD * 0.37, 1.3, "white"],
-      [lidW * 0.39, -lidD * 0.19, 1.15, "blush"],
-      [-lidW * 0.38, lidD * 0.36, 1.6, "blush"],
-      [-lidW * 0.25, lidD * 0.39, 1.1, "pink"],
+      [-lidW * 0.36, -lidD * 0.34, 1.85, "pink"],
+      [-lidW * 0.21, -lidD * 0.37, 1.3, "white"],
+      [-lidW * 0.39, -lidD * 0.19, 1.15, "blush"],
+      [lidW * 0.38, lidD * 0.36, 1.6, "blush"],
+      [lidW * 0.25, lidD * 0.39, 1.1, "pink"],
     ];
     clusters.forEach(([x, z, s, tint], i) => {
       const f = roseLily({ size: s, tint, seed: i + 2 });
@@ -359,8 +363,8 @@ export function createBoxScene(opts: Options): BoxScene {
       add(f, lid);
     });
     const leaves: [number, number, number, number][] = [
-      [lidW * 0.3, -lidD * 0.3, 2.2, 1.5], [lidW * 0.36, -lidD * 0.34, 5.6, 1.3], [lidW * 0.21, -lidD * 0.37, 3.3, 1.2],
-      [-lidW * 0.38, lidD * 0.36, 5.9, 1.4], [-lidW * 0.3, lidD * 0.38, 0.5, 1.2], [-lidW * 0.38, lidD * 0.36, 4.5, 1.1],
+      [-lidW * 0.3, -lidD * 0.3, 2.2, 1.5], [-lidW * 0.36, -lidD * 0.34, 5.6, 1.3], [-lidW * 0.21, -lidD * 0.37, 3.3, 1.2],
+      [lidW * 0.38, lidD * 0.36, 5.9, 1.4], [lidW * 0.3, lidD * 0.38, 0.5, 1.2], [lidW * 0.38, lidD * 0.36, 4.5, 1.1],
     ];
     leaves.forEach(([x, z, rot, s], i) => {
       const l = lilyLeaf(i + 60);

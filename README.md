@@ -23,7 +23,7 @@ Then open http://localhost:3000.
 
 ### The chocolate box (`/art`)
 
-The top of the Art page is a box of chocolates. Each chocolate opens one
+The Art page is a box of chocolates. Each chocolate opens one
 artwork from `artGallery` in [`lib/data.ts`](lib/data.ts), so adding, removing
 or reordering art there changes the box as well.
 

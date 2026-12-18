@@ -65,7 +65,11 @@ export default function ChocolateBox() {
           kinds: chocolates.map((c) => c.kind),
           columns,
           serif: family,
-          cardLines: ["A little something for you", `from ${site.firstName}`],
+          card: {
+            heading: "My art portfolio",
+            text: ["Each chocolate holds one piece.", "Pick one to see it."],
+            signature: site.name,
+          },
           onLayout: () => sync(),
         });
         sceneRef.current = scene;
@@ -189,7 +193,7 @@ export default function ChocolateBox() {
         {/* without WebGL the assortment is still a list you can read and open */}
         {status === "failed" && (
           <div className="absolute inset-0 overflow-y-auto px-6 py-10">
-            <p className="text-center font-serif text-2xl italic">Pick a chocolate.</p>
+            <p className="text-center font-serif text-2xl italic">My art portfolio. Pick a piece.</p>
             <ul className="mx-auto mt-8 grid max-w-2xl grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-3">
               {chocolates.map((c, i) => (
                 <li key={c.id}>
@@ -300,7 +304,7 @@ export default function ChocolateBox() {
                 </motion.div>
               ) : (
                 <motion.p key="open" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9, duration: 0.6 }} className="font-serif text-[1.3rem] leading-tight italic sm:text-[1.5rem]">
-                  Pick a chocolate.
+                  My art portfolio. Pick a chocolate to see a piece.
                 </motion.p>
               )}
             </AnimatePresence>
