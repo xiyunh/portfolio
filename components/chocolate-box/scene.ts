@@ -28,7 +28,7 @@ type Options = {
   columns: number;
   /** CSS font-family used for the gift card on the lid */
   serif: string;
-  /** the card on the lid: heading, one or two lines of text, signature */
+  /** the card on the lid: a heading, plus optional lines of text and a signature */
   card: { heading: string; text: string[]; signature: string };
   onLayout: () => void;
 };
@@ -101,18 +101,21 @@ function cardTexture(serif: string, card: Options["card"]) {
   ctx.strokeRect(48, 48, 804, 504);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  const top = card.text.length > 1 ? 170 : 195;
+  const lines = card.text.length + (card.signature ? 1 : 0);
+  const top = lines === 0 ? 300 : card.text.length > 1 ? 170 : 195;
   ctx.fillStyle = "#2f1a10";
-  ctx.font = `italic 600 84px ${serif}, Georgia, serif`;
+  ctx.font = `italic 600 ${lines === 0 ? 104 : 84}px ${serif}, Georgia, serif`;
   ctx.fillText(card.heading, 450, top);
-  ctx.fillStyle = "#c2a063";
-  ctx.fillRect(400, top + 68, 100, 2);
-  ctx.fillStyle = "#3f271a";
-  ctx.font = `500 44px ${serif}, Georgia, serif`;
-  card.text.forEach((line, i) => ctx.fillText(line, 450, top + 135 + i * 56));
-  ctx.fillStyle = "#5e4030";
-  ctx.font = `600 30px ${serif}, Georgia, serif`;
-  ctx.fillText(card.signature.toUpperCase().split("").join("\u200a\u200a"), 450, 478);
+  if (lines > 0) {
+    ctx.fillStyle = "#c2a063";
+    ctx.fillRect(400, top + 68, 100, 2);
+    ctx.fillStyle = "#3f271a";
+    ctx.font = `500 44px ${serif}, Georgia, serif`;
+    card.text.forEach((line, i) => ctx.fillText(line, 450, top + 135 + i * 56));
+    ctx.fillStyle = "#5e4030";
+    ctx.font = `600 30px ${serif}, Georgia, serif`;
+    ctx.fillText(card.signature.toUpperCase().split("").join("\u200a\u200a"), 450, 478);
+  }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
