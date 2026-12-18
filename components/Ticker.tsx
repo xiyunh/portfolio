@@ -10,7 +10,15 @@ export default function Ticker() {
     <>
       {items.map((p, i) => (
         <span key={i} className="inline-flex items-center">
-          <span className="px-6">{p}</span>
+          <span className="inline-flex items-center px-6">
+            {p.logo ? (
+              // a logo file, flattened to white so every mark matches the page
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={p.logo} alt="" className="h-6 w-auto opacity-70 [filter:brightness(0)_invert(1)]" />
+            ) : (
+              p.name
+            )}
+          </span>
           <span className={i % 2 === 0 ? "text-accent" : "text-accent-2"}>✦</span>
         </span>
       ))}
@@ -18,7 +26,9 @@ export default function Ticker() {
   );
   return (
     <div className="marquee border-y border-line py-4 select-none">
-      <p className="sr-only">Places I have worked and built projects at: {places.join(", ")}.</p>
+      <p className="sr-only">
+        Places I have worked and built projects at: {places.map((p) => p.name).join(", ")}.
+      </p>
       <div aria-hidden className="ticker-track font-mono text-xs tracking-[0.3em] whitespace-nowrap text-muted uppercase">
         <span>{run}</span>
         <span>{run}</span>

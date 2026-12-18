@@ -19,10 +19,15 @@ export const site = {
 
 // places I've worked or built projects at — shown in the scrolling strip
 // on the home page. Add or reorder freely.
-export const places: string[] = [
-  "UCLA",
-  "Rocket Project UCLA",
-  "Penn Engineering Summer Academy",
+// To show a logo, put the file in public/logos/ and set `logo` to its path
+// (an SVG or a PNG with a transparent background works best). It is drawn
+// in plain white. Without a logo, the name is shown as text.
+export type Place = { name: string; logo?: string };
+
+export const places: Place[] = [
+  { name: "UCLA" },
+  { name: "Rocket Project UCLA" },
+  { name: "Penn Engineering Summer Academy" },
 ];
 
 export type Skill = {
