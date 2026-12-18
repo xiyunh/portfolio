@@ -3,6 +3,7 @@
 import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { site } from "@/lib/data";
+import AsciiPond from "./AsciiPond";
 import LocalTime from "./LocalTime";
 import SocialIcon from "./SocialIcon";
 
@@ -18,6 +19,9 @@ export default function Hero() {
     <section className="bg-grid relative flex min-h-screen items-center overflow-hidden">
       {/* radial fade so the grid dissolves toward edges */}
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,var(--background)_78%)]" />
+
+      {/* koi pond in text characters; lit by the visitor's time of day */}
+      <AsciiPond />
 
       {/* ambient color blobs */}
       <div className="pointer-events-none absolute -top-32 right-[-10%] h-[480px] w-[480px] rounded-full bg-accent opacity-[0.09] blur-[140px]" />
