@@ -17,17 +17,25 @@ export const site = {
   ],
 };
 
-// places I've worked or built projects at — shown in the scrolling strip
-// on the home page. Add or reorder freely.
-// To show a logo, put the file in public/logos/ and set `logo` to its path
-// (an SVG or a PNG with a transparent background works best). It is drawn
-// in plain white. Without a logo, the name is shown as text.
-export type Place = { name: string; logo?: string };
+// who I've worked with or built projects for — the scrolling strip on the
+// home page. Add or reorder freely.
+//   what  — a few words on what the work was (shown next to the name)
+//   icon  — a logo from the simple-icons package, by its export name
+//   logo  — or your own file in public/logos/ (SVG or transparent PNG)
+// Logos are drawn in plain white. With neither, only the name is shown.
+export type Place = { name: string; what: string; icon?: string; logo?: string };
+
+export const placesNote = "Places I've done research, programs and brand work with";
 
 export const places: Place[] = [
-  { name: "UCLA" },
-  { name: "Rocket Project UCLA" },
-  { name: "Penn Engineering Summer Academy" },
+  { name: "Harvard", what: "research paper" },
+  { name: "NASA", what: "research paper", icon: "siNasa" },
+  { name: "United Nations", what: "Starry Night initiative", icon: "siUnitednations" },
+  { name: "Rocket Project at UCLA", what: "propulsion" },
+  { name: "Penn Engineering Summer Academy", what: "robotics" },
+  { name: "VT Cosmetics", what: "marketing & UGC" },
+  { name: "ma:nyo", what: "marketing & UGC" },
+  { name: "hince", what: "marketing & UGC" },
 ];
 
 export type Skill = {
