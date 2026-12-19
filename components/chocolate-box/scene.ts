@@ -388,27 +388,60 @@ export function createBoxScene(opts: Options): BoxScene {
       const rise = Math.sin(th);
       const half = 0.05 + 0.1 * Math.pow(Math.sin(th / 2), 0.7);
       const pleat = 0.022 * Math.cos(v * Math.PI * 2.5) * Math.exp(-near * 5);
-      const puff = 0.035 * (1 - v * v) * near;
-      return [0.5 * (1 - Math.cos(th)) * 0.95, 0.11 + rise * 0.09 + pleat + puff, rise * 0.19 + v * half];
+      const puff = 0.045 * (1 - v * v) * near;
+      const ripple = 0.014 * Math.sin(th * 3 + v * 2.4) * near;
+      const droop = 0.03 * near * near * v; // the outer edge hangs a little lower
+      return [0.5 * (1 - Math.cos(th)) * 1.08, 0.11 + rise * 0.1 + pleat + puff + ripple - droop, rise * 0.22 + v * half * (1 + 0.12 * Math.sin(th * 2))];
     });
-    // a tail: gathered at the knot, a slow wave along it, cut to a swallowtail
-    const tailGeo = (wave: number) =>
-      ribbonStrip(48, 10, 0.9, (t, v) => {
-        const half = 0.05 + 0.1 * Math.min(1, t * 2.5);
-        const notch = 1 - 0.13 * (1 - Math.abs(v)) * Math.pow(t, 8);
-        const y = 0.03 + 0.028 * Math.sin(t * 6.5 + wave) * (0.3 + 0.7 * t) * (1 - t * 0.6)
-          + 0.018 * Math.cos(v * Math.PI * 2.5) * Math.exp(-t * 6) + 0.04 * Math.exp(-t * 9);
-        return [v * half + 0.05 * Math.sin(t * 3 + wave), Math.max(0.012, y), 1.12 * t * notch];
+    // a tail: gathered at the knot, then let go. It wanders in a slow S
+    // across the lid, rolls a little on its own length so the silk catches
+    // the light on one edge and then the other, lifts in soft waves, and
+    // ends in a swallowtail
+    const tailGeo = (o: { len: number; wid: number; sway: number; roll: number; phase: number }) => {
+      const centre = (t: number): [number, number] => [
+        o.sway * (Math.sin(t * Math.PI * 1.7 + o.phase) - Math.sin(o.phase)) * (0.25 + 0.75 * t),
+        o.len * t,
+      ];
+      return ribbonStrip(110, 12, o.len * 0.8, (t, v) => {
+        const [cx, cz] = centre(t);
+        const [ax, az] = centre(Math.min(1, t + 0.01));
+        const [bx, bz] = centre(Math.max(0, t - 0.01));
+        const m = Math.hypot(ax - bx, az - bz) || 1;
+        // across the ribbon, level with the lid
+        const nx = (az - bz) / m, nz = -(ax - bx) / m;
+        const free = Math.min(1, t * 3); // held flat by the knot, loose after it
+        const half = o.wid * (0.32 + 0.68 * Math.min(1, t * 2.8));
+        const roll = o.roll * Math.sin(t * Math.PI * 2.3 + o.phase * 1.7) * free;
+        const lift = 0.05 * Math.sin(t * Math.PI * 3.1 + o.phase) ** 2 * free * (1 - 0.5 * t);
+        const gather = 0.02 * Math.cos(v * Math.PI * 2.5) * Math.exp(-t * 7) + 0.05 * Math.exp(-t * 10);
+        const flutter = 0.012 * Math.sin(t * 21 + v * 2.2 + o.phase) * free * t;
+        const notch = 0.16 * (1 - Math.abs(v)) * Math.pow(t, 9) * o.len;
+        const w = v * half * Math.cos(roll);
+        return [
+          cx + nx * w,
+          0.014 + Math.abs(Math.sin(roll)) * half + v * half * Math.sin(roll) + lift + gather + flutter,
+          cz + nz * w - notch,
+        ];
       });
+    };
     for (const side of [-1, 1]) {
       const l = new THREE.Mesh(loopGeo, satin);
       l.scale.set(side, 1, side); // the left loop is the right one turned round
       l.rotation.y = side * -0.22;
       l.position.set(side * 0.05, 0, -0.02);
       bow.add(l);
-      const t = new THREE.Mesh(tailGeo(side > 0 ? 0.4 : 1.7), satin);
-      t.position.set(side * 0.04, side > 0 ? 0.014 : 0, 0.03);
-      t.rotation.y = side * 0.46;
+    }
+    // two long tails, and two narrower streamers that trail further
+    const tails: [Parameters<typeof tailGeo>[0], number, number][] = [
+      [{ len: 1.75, wid: 0.15, sway: 0.2, roll: 0.75, phase: 0.4 }, 0.5, 0.014],
+      [{ len: 1.55, wid: 0.15, sway: -0.24, roll: 0.85, phase: 1.9 }, -0.42, 0],
+      [{ len: 2.2, wid: 0.085, sway: -0.3, roll: 1.05, phase: 3.1 }, 0.12, 0.022],
+      [{ len: 1.25, wid: 0.085, sway: 0.26, roll: 1.0, phase: 4.6 }, -0.95, 0.008],
+    ];
+    for (const [shape, turn, y] of tails) {
+      const t = new THREE.Mesh(tailGeo(shape), satin);
+      t.position.set(Math.sin(turn) * 0.04, y, 0.03);
+      t.rotation.y = turn;
       bow.add(t);
     }
     // the knot: a short turn of ribbon pulled tight over the middle
