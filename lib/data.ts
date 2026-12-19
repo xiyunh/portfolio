@@ -7,8 +7,7 @@
 export const site = {
   name: "Xiyun Hu",
   firstName: "Xiyun",
-  tagline:
-    "I build with hardware, design with software, and add a touch of artistry to everything",
+  tagline: "engineer / designer / student @ ucla",
   location: "Los Angeles, CA",
   email: "xiyunhu@ucla.edu",
   socials: [
@@ -28,8 +27,7 @@ export type Place = { name: string; what: string; icon?: string; logo?: string }
 export const placesNote = "Places I've done research, programs and brand work with";
 
 export const places: Place[] = [
-  { name: "Harvard", what: "research paper" },
-  { name: "NASA", what: "research paper", icon: "siNasa" },
+  { name: "Harvard & NASA", what: "research paper", icon: "siNasa" },
   { name: "United Nations", what: "Starry Night initiative", icon: "siUnitednations" },
   { name: "Rocket Project at UCLA", what: "propulsion" },
   { name: "Penn Engineering Summer Academy", what: "robotics" },
