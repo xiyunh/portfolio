@@ -80,10 +80,10 @@ function markAtlas(s: number) {
     c.lineTo(k * s + s / 2 + Math.cos(ang) * len * s, s / 2 + Math.sin(ang) * len * s);
     c.stroke();
   };
-  bar(DASH, 0, 0.22, 0.16);
-  dot(DOT, 0.2);
-  dot(BEAD, 0.31);
-  dot(DISC, 0.41);
+  bar(DASH, 0, 0.26, 0.2);
+  dot(DOT, 0.25);
+  dot(BEAD, 0.35);
+  dot(DISC, 0.44);
   // a four-point glint
   bar(STAR, 0, 0.42, 0.2);
   bar(STAR, Math.PI / 2, 0.42, 0.2);
@@ -184,9 +184,9 @@ function lightAt(hour: number): Light {
   return {
     night,
     warm,
-    deep: mix(mix([4, 46, 56], [2, 8, 26], night), [40, 26, 34], warm * 0.5),
-    mid: mix(mix([14, 112, 108], [10, 34, 84], night), [120, 80, 70], warm * 0.5),
-    bright: mix(mix([150, 240, 214], [110, 160, 226], night), [255, 190, 120], warm * 0.65),
+    deep: mix(mix([8, 62, 56], [2, 8, 26], night), [40, 26, 34], warm * 0.5),
+    mid: mix(mix([24, 128, 104], [10, 34, 84], night), [120, 80, 70], warm * 0.5),
+    bright: mix(mix([150, 236, 190], [110, 160, 226], night), [255, 190, 120], warm * 0.65),
     glint: mix(mix([246, 255, 250], [206, 224, 255], night), [255, 226, 176], warm * 0.7),
   };
 }
@@ -450,19 +450,24 @@ export default function AsciiPond() {
           const swell = noise(wx * 2.2 + t * 0.04, wy * 2.2 - t * 0.03);
           const a = Math.sin((wx * 0.8 + wy * 1.25) * 13 + swell * 6 - t * 0.5);
           const b = Math.sin((wx * 1.4 - wy * 0.55) * 9 + t * 0.34 + a * 1.2);
-          let ca = Math.max(0, a * 0.62 + b * 0.38) ** 2.2 * (0.35 + 0.9 * swell);
+          let ca = Math.max(0, a * 0.62 + b * 0.38) ** 1.7 * (0.25 + 0.75 * swell) * 0.8;
           // the sun falls from the upper left; at night the moon lays one patch on the water
           const sun = 0.55 + 0.85 * clamp(1 - (X * 0.35 + Y * 0.75));
           const moon = Math.exp(-(((i + 0.5) * cell - moonX) ** 2 + ((j + 0.5) * cell - moonY) ** 2) / (0.22 * unit) ** 2);
           ca *= lit * sun + night * (0.3 + 2.4 * moon);
           const body = clamp(0.28 + 0.34 * swell + 0.1 * a + 0.12 * lit * (sun - 0.9));
           const sh = 1 - 0.5 * shadow[c];
-          let r = (deep[0] + (mid[0] - deep[0]) * body + (bright[0] - mid[0]) * ca) * sh;
-          let g = (deep[1] + (mid[1] - deep[1]) * body + (bright[1] - mid[1]) * ca) * sh;
-          let bl = (deep[2] + (mid[2] - deep[2]) * body + (bright[2] - mid[2]) * ca) * sh;
+          // the pond floor shows through in long brown drifts, and the sun
+          // warms the water under the willow
+          const floor = lit * 0.42 * smooth(0.5, 0.8, noise(X * 2.6 + Y * 2.2 + 9, Y * 4.4 - X * 3.1)) * (1 - ca);
+          const glow = lit * 0.55 * clamp(1.05 - (X * 0.3 + Y * 1.25)) ** 2 * (0.5 + swell);
+          let r = (deep[0] + (mid[0] - deep[0]) * body + (bright[0] - mid[0]) * ca + (112 - mid[0]) * floor + 120 * glow) * sh;
+          let g = (deep[1] + (mid[1] - deep[1]) * body + (bright[1] - mid[1]) * ca + (84 - mid[1]) * floor * 0.6 + 104 * glow) * sh;
+          let bl = (deep[2] + (mid[2] - deep[2]) * body + (bright[2] - mid[2]) * ca + (44 - mid[2]) * floor * 0.7 + 6 * glow) * sh;
           let m = AUTO;
-          if (ca > 0.5 && sh > 0.8 && hash(i + Math.floor(t * 2.5 + hash(i, j) * 9) * 1.37, j) > 0.9 - 0.08 * lit) {
-            r = glint[0]; g = glint[1]; bl = glint[2];
+          if (ca > 0.42 && sh > 0.8 && hash(i + Math.floor(t * 2.5 + hash(i, j) * 9) * 1.37, j) > 0.93 - 0.05 * lit) {
+            const gold = hash(j, i) > 0.6 ? lit : 0;
+            r = glint[0]; g = glint[1] - 30 * gold; bl = glint[2] - 110 * gold;
             m = hash(i, j) > 0.6 ? STAR : DISC;
           }
           col[c * 3] = r; col[c * 3 + 1] = g; col[c * 3 + 2] = bl;
@@ -475,7 +480,7 @@ export default function AsciiPond() {
       for (let k = KOI.length - 1; k >= 0; k--) drawKoi(KOI[k], t, false);
 
       // lily pads, with a notch and veins, then the lotus
-      const padDark = mix(mix([22, 92, 44], [8, 34, 40], night), [70, 76, 36], warm * 0.3);
+      const padDark = mix(mix([30, 108, 50], [8, 34, 40], night), [70, 76, 36], warm * 0.3);
       const padLight = mix(mix([132, 204, 92], [36, 86, 84], night), [190, 170, 80], warm * 0.3);
       for (let j = 0; j < rows; j++) {
         for (let i = 0; i < cols; i++) {
@@ -509,12 +514,12 @@ export default function AsciiPond() {
             const inner = 0.34 + 0.24 * Math.abs(Math.cos((ang * f.petals) / 2 + 0.4 + Math.PI / 2));
             if (bud ? r < 1 : r < outer) {
               let rgb: RGB;
-              if (bud) rgb = mix(mix([150, 30, 70], [70, 26, 60], night), [230, 120, 150], clamp(1 - r) * 0.6);
+              if (bud) rgb = mix(mix([128, 22, 50], [64, 22, 54], night), [214, 90, 120], clamp(1 - r) * 0.6);
               else if (r < 0.16) rgb = mix([255, 214, 70], [160, 130, 70], night);
               else {
                 const tip = r < inner ? r / inner : r / outer;
-                const rose = r < inner ? ([228, 86, 130] as RGB) : ([186, 52, 100] as RGB);
-                rgb = mix(mix(rose, [96, 44, 92], night), [255, 226, 232], tip ** 3 * 0.75);
+                const rose = r < inner ? ([196, 56, 92] as RGB) : ([140, 30, 62] as RGB);
+                rgb = mix(mix(rose, [88, 36, 80], night), [244, 170, 190], tip ** 3 * 0.7);
               }
               over(c, r < 0.16 && !bud ? STAR : DISC, rgb, 1);
             }
@@ -579,7 +584,7 @@ export default function AsciiPond() {
         px[c * 4 + 3] = a * strength * 255;
         if (mark[c] === AUTO) {
           const lum = (r * 0.3 + g * 0.55 + b * 0.15) / 255;
-          mark[c] = lum < 0.2 ? DASH : lum < 0.3 ? DOT : lum < 0.5 ? BEAD : DISC;
+          mark[c] = lum < 0.17 ? DASH : lum < 0.26 ? DOT : lum < 0.4 ? BEAD : DISC;
         }
       }
       sctx.putImageData(image, 0, 0);
@@ -602,7 +607,7 @@ export default function AsciiPond() {
       // a soft, dim wash of the picture, then the marks over it
       ctx.clearRect(0, 0, W, H);
       ctx.imageSmoothingEnabled = true;
-      ctx.globalAlpha = 0.42;
+      ctx.globalAlpha = 0.66;
       ctx.drawImage(small, 0, 0, cols, rows, 0, 0, W, H);
       ctx.globalAlpha = 1;
       ctx.drawImage(cut, 0, 0);
