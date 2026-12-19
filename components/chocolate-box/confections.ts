@@ -525,47 +525,6 @@ function sculpted(file: string, o: SculptedOpts) {
   return g;
 }
 
-// ── the gift box that closes over the chocolates ──
-
-/** proportions of the gift-box model: it is 2 long, 2 × halfX wide */
-export const GIFT = { halfX: 0.751, rim: 0.314, tier: 0.547 };
-
-/**
- * The sculpted gift box, lying along z with its base at y = 0.
- * Returns an empty group at once and fills it in when the model has loaded.
- */
-export function giftBox() {
-  const g = new THREE.Group();
-  loadSculpt("gift-box")
-    .then(({ geometry }) => {
-      // the colours are painted in a picture taken from straight above
-      // (gift-box.png), laid back over the model by its x and z
-      const pos = geometry.attributes.position;
-      const uv = new Float32Array(pos.count * 2);
-      for (let i = 0; i < pos.count; i++) {
-        uv[i * 2] = (pos.getX(i) / GIFT.halfX + 1) / 2;
-        uv[i * 2 + 1] = (1 - pos.getZ(i)) / 2;
-      }
-      geometry.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
-      const map = new THREE.TextureLoader().load("/models/gift-box.png", () => giftPainted?.());
-      map.colorSpace = THREE.SRGBColorSpace;
-      map.anisotropy = 8;
-      g.add(
-        mesh(
-          geometry,
-          new THREE.MeshPhysicalMaterial({ map, roughness: 0.6, sheen: 0.6, sheenRoughness: 0.35, sheenColor: 0xf3d6c2 }),
-        ),
-      );
-    })
-    .catch(() => {});
-  return g;
-}
-let giftPainted: (() => void) | null = null;
-/** called once the gift box's colours have arrived, so the scene can redraw */
-export function onGiftPainted(f: () => void) {
-  giftPainted = f;
-}
-
 // ── the paper cup every chocolate sits in ────────────────────
 
 export function paperCup(mats: Mats) {

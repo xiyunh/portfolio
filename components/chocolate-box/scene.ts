@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import type { ChocolateKind } from "@/lib/chocolates";
-import { buildChocolate, coffeeBean, GIFT, giftBox, onGiftPainted, lilyLeaf, makeMaterials, modelsLoaded, noiseTexture, paperCup, roseLily } from "./confections";
+import { buildChocolate, coffeeBean, lilyLeaf, makeMaterials, modelsLoaded, noiseTexture, paperCup, roseLily } from "./confections";
 
 export type CellRect = { x: number; y: number; w: number; h: number };
 
@@ -85,6 +85,63 @@ function contactTexture() {
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 128, 128);
   return new THREE.CanvasTexture(c);
+}
+
+/** woven silk: a soft band of light down the length, darker selvedges, fine threads */
+function silkTexture() {
+  const c = document.createElement("canvas");
+  c.width = 512;
+  c.height = 128;
+  const ctx = c.getContext("2d")!;
+  for (let y = 0; y < 128; y++) {
+    const v = y / 127;
+    const glow = Math.exp(-Math.pow((v - 0.36) / 0.2, 2));
+    const second = 0.35 * Math.exp(-Math.pow((v - 0.8) / 0.09, 2));
+    const edge = Math.pow(Math.abs(v * 2 - 1), 6);
+    const b = Math.round(255 * Math.min(1, 0.56 + 0.44 * glow + 0.2 * second - 0.22 * edge));
+    ctx.fillStyle = `rgb(${b},${b},${b})`;
+    ctx.fillRect(0, y, 512, 1);
+  }
+  // threads, and slow changes of tone along the length; both wrap cleanly
+  for (let i = 0; i < 260; i++) {
+    ctx.fillStyle = i % 2 ? "rgba(255,255,255,0.025)" : "rgba(0,0,0,0.03)";
+    ctx.fillRect(0, Math.random() * 128, 512, 0.6 + Math.random());
+  }
+  for (let x = 0; x < 512; x++) {
+    const a = 0.025 * Math.sin((x / 512) * Math.PI * 2 * 3) + 0.018 * Math.sin((x / 512) * Math.PI * 2 * 7 + 1);
+    ctx.fillStyle = a > 0 ? `rgba(255,255,255,${a})` : `rgba(0,0,0,${-a})`;
+    ctx.fillRect(x, 0, 1, 128);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = THREE.RepeatWrapping;
+  t.anisotropy = 8;
+  return t;
+}
+
+/**
+ * A strip of ribbon as a surface: `at(t, v)` gives the point at distance
+ * t (0…1) along it and v (−1…1) across it. The weave runs along t.
+ */
+function ribbonStrip(nu: number, nv: number, repeat: number, at: (t: number, v: number) => [number, number, number]) {
+  const pos: number[] = [], uv: number[] = [], idx: number[] = [];
+  for (let i = 0; i <= nu; i++)
+    for (let j = 0; j <= nv; j++) {
+      const t = i / nu, v = (j / nv) * 2 - 1;
+      pos.push(...at(t, v));
+      uv.push(t * repeat, j / nv);
+    }
+  for (let i = 0; i < nu; i++)
+    for (let j = 0; j < nv; j++) {
+      const a = i * (nv + 1) + j, b = a + nv + 1;
+      idx.push(a, a + 1, b, a + 1, b + 1, b);
+    }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
 }
 
 function cardTexture(serif: string, card: Options["card"]) {
@@ -173,9 +230,17 @@ export function createBoxScene(opts: Options): BoxScene {
   paperBump.needsUpdate = true;
 
   const cream = new THREE.MeshStandardMaterial({ color: 0xf1e6d4, roughness: 0.9, bumpMap: paperBump, bumpScale: 0.5 });
+  const creamLid = new THREE.MeshStandardMaterial({ color: 0xefe2cf, roughness: 0.88, bumpMap: paperBump, bumpScale: 0.6 });
   const liner = new THREE.MeshStandardMaterial({ color: 0xeadfcd, roughness: 0.95, bumpMap: paperBump, bumpScale: 0.4 });
   const cocoaBoard = new THREE.MeshStandardMaterial({ color: 0x5b3626, roughness: 0.8, bumpMap: paperBump, bumpScale: 0.4 });
   const foil = new THREE.MeshStandardMaterial({ color: 0xcfa962, metalness: 1, roughness: 0.32 });
+  const silkTex = silkTexture();
+  disposables.push(silkTex);
+  const satin = new THREE.MeshPhysicalMaterial({
+    color: 0x8d4f39, map: silkTex, bumpMap: silkTex, bumpScale: 0.05, roughness: 0.34,
+    sheen: 1, sheenRoughness: 0.3, sheenColor: new THREE.Color(0xe6ab92), side: THREE.DoubleSide,
+  });
+
   const add = <T extends THREE.Object3D>(o: T, parent: THREE.Object3D = scene, shadow = true) => {
     o.traverse((n) => {
       if ((n as THREE.Mesh).isMesh && shadow) { n.castShadow = true; n.receiveShadow = true; }
@@ -285,33 +350,115 @@ export function createBoxScene(opts: Options): BoxScene {
   const lid = new THREE.Group();
   const lidW = outerW + 0.1, lidD = outerD + 0.1, lidH = 0.3;
   const LID_CLOSED_Y = WALL_H - lidH + 0.06;
-  const wide = lidW >= lidD;
   {
-    // The closed box is a sculpted gift box (public/models/gift-box.bin):
-    // two tiers, a ribbon tied both ways and a bow. It is modelled upright,
-    // so on a wide layout it is turned to lie along the box.
-    const gift = giftBox();
-    if (wide) {
-      gift.rotation.y = Math.PI / 2;
-      gift.scale.set(lidD / 2 / GIFT.halfX, lidH / GIFT.rim, lidW / 2);
-    } else {
-      gift.scale.set(lidW / 2 / GIFT.halfX, lidH / GIFT.rim, lidD / 2);
+    const shell = new THREE.Mesh(new RoundedBoxGeometry(lidW, lidH, lidD, 3, 0.025), creamLid);
+    shell.position.y = lidH / 2;
+    add(shell, lid);
+    // foil border printed on the lid
+    const by = lidH + 0.002, bi = 0.2;
+    box(lidW - bi * 2, 0.003, 0.014, foil, 0, by, -lidD / 2 + bi, lid);
+    box(lidW - bi * 2, 0.003, 0.014, foil, 0, by, lidD / 2 - bi, lid);
+    box(0.014, 0.003, lidD - bi * 2, foil, -lidW / 2 + bi, by, 0, lid);
+    box(0.014, 0.003, lidD - bi * 2, foil, lidW / 2 - bi, by, 0, lid);
+    // silk ribbon, wrapped both ways and tied off-centre
+    const rx = lidW * 0.2, rz = -lidD * 0.18, rw = 0.34;
+    box(rw, lidH + 0.008, lidD + 0.012, satin, rx, lidH / 2, 0, lid);
+    box(lidW + 0.012, lidH + 0.008, rw, satin, 0, lidH / 2, rz, lid);
+    // the bands lie over the lid with a soft crown and the odd ripple
+    const band = (len: number, phase: number) =>
+      ribbonStrip(96, 10, len / 1.6, (t, v) => {
+        const x = (t - 0.5) * len;
+        const ripple = 0.006 * Math.sin(x * 4.3 + phase) + 0.004 * Math.sin(x * 9.1 + phase * 2);
+        return [x, 0.012 * (1 - v * v) + ripple * (0.4 + 0.6 * v * v), (v * rw) / 2];
+      });
+    const across = new THREE.Mesh(band(lidW + 0.012, 0.7), satin);
+    across.position.set(0, lidH + 0.006, rz);
+    add(across, lid);
+    const along = new THREE.Mesh(band(lidD + 0.012, 2.9), satin);
+    along.rotation.y = Math.PI / 2;
+    along.position.set(rx, lidH + 0.01, 0);
+    add(along, lid);
+
+    const bow = new THREE.Group();
+    // a loop of ribbon: out over the top, round, and back underneath, the two
+    // passes sheared apart so the fold shows from above; gathered at the knot
+    const loopGeo = ribbonStrip(72, 12, 1.4, (t, v) => {
+      const th = t * Math.PI * 2;
+      const near = Math.min(t, 1 - t) * 2; // 0 at the knot, 1 at the far end
+      const rise = Math.sin(th);
+      const half = 0.05 + 0.1 * Math.pow(Math.sin(th / 2), 0.7);
+      const pleat = 0.022 * Math.cos(v * Math.PI * 2.5) * Math.exp(-near * 5);
+      const puff = 0.035 * (1 - v * v) * near;
+      return [0.5 * (1 - Math.cos(th)) * 0.95, 0.11 + rise * 0.09 + pleat + puff, rise * 0.19 + v * half];
+    });
+    // a tail: gathered at the knot, a slow wave along it, cut to a swallowtail
+    const tailGeo = (wave: number) =>
+      ribbonStrip(48, 10, 0.9, (t, v) => {
+        const half = 0.05 + 0.1 * Math.min(1, t * 2.5);
+        const notch = 1 - 0.13 * (1 - Math.abs(v)) * Math.pow(t, 8);
+        const y = 0.03 + 0.028 * Math.sin(t * 6.5 + wave) * (0.3 + 0.7 * t) * (1 - t * 0.6)
+          + 0.018 * Math.cos(v * Math.PI * 2.5) * Math.exp(-t * 6) + 0.04 * Math.exp(-t * 9);
+        return [v * half + 0.05 * Math.sin(t * 3 + wave), Math.max(0.012, y), 1.12 * t * notch];
+      });
+    for (const side of [-1, 1]) {
+      const l = new THREE.Mesh(loopGeo, satin);
+      l.scale.set(side, 1, side); // the left loop is the right one turned round
+      l.rotation.y = side * -0.22;
+      l.position.set(side * 0.05, 0, -0.02);
+      bow.add(l);
+      const t = new THREE.Mesh(tailGeo(side > 0 ? 0.4 : 1.7), satin);
+      t.position.set(side * 0.04, side > 0 ? 0.014 : 0, 0.03);
+      t.rotation.y = side * 0.46;
+      bow.add(t);
     }
-    add(gift, lid);
+    // the knot: a short turn of ribbon pulled tight over the middle
+    const knot = new THREE.Mesh(
+      ribbonStrip(24, 10, 0.3, (t, v) => {
+        const a = (t - 0.5) * Math.PI * 1.25;
+        const r = 0.1 + 0.012 * Math.cos(v * Math.PI * 3);
+        return [v * 0.085 * (1 + 0.15 * Math.cos(a)), 0.07 + r * Math.cos(a), r * 1.35 * Math.sin(a)];
+      }),
+      satin,
+    );
+    bow.add(knot);
+    bow.position.set(rx, lidH, rz);
+    bow.rotation.y = 0.18;
+    add(bow, lid);
     // gift card
-    // it lies on the upper tier, in the corner the bow leaves free
-    const cw = Math.min(2.0, lidW * 0.4), ch = cw * (2 / 3);
+    const cw = Math.min(2.3, lidW * 0.5), ch = cw * (2 / 3);
     const tex = cardTexture(opts.serif, opts.card);
     disposables.push(tex);
     const card = new THREE.Mesh(
       new THREE.BoxGeometry(cw, 0.012, ch),
       [cream, cream, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 }), cream, cream, cream],
     );
-    const cardY = (lidH / GIFT.rim) * (GIFT.tier + 0.035);
-    if (wide) card.position.set(lidW * 0.27, cardY, lidD * 0.25);
-    else card.position.set(-lidW * 0.2, cardY, lidD * 0.3);
+    card.position.set(-lidW * 0.2, lidH + 0.012, lidD * 0.15);
     card.rotation.y = -0.06;
     add(card, lid);
+    // rose lilies tucked into two corners
+    const clusters: [number, number, number, "pink" | "blush" | "white"][] = [
+      [-lidW * 0.36, -lidD * 0.34, 1.85, "pink"],
+      [-lidW * 0.21, -lidD * 0.37, 1.3, "white"],
+      [-lidW * 0.39, -lidD * 0.19, 1.15, "blush"],
+      [lidW * 0.38, lidD * 0.36, 1.6, "blush"],
+      [lidW * 0.25, lidD * 0.39, 1.1, "pink"],
+    ];
+    clusters.forEach(([x, z, s, tint], i) => {
+      const f = roseLily({ size: s, tint, seed: i + 2 });
+      f.position.set(x, lidH, z);
+      add(f, lid);
+    });
+    const leaves: [number, number, number, number][] = [
+      [-lidW * 0.3, -lidD * 0.3, 2.2, 1.5], [-lidW * 0.36, -lidD * 0.34, 5.6, 1.3], [-lidW * 0.21, -lidD * 0.37, 3.3, 1.2],
+      [lidW * 0.38, lidD * 0.36, 5.9, 1.4], [lidW * 0.3, lidD * 0.38, 0.5, 1.2], [lidW * 0.38, lidD * 0.36, 4.5, 1.1],
+    ];
+    leaves.forEach(([x, z, rot, s], i) => {
+      const l = lilyLeaf(i + 60);
+      l.scale.setScalar(s);
+      l.position.set(x, lidH + 0.004 + i * 0.002, z);
+      l.rotation.y = rot;
+      add(l, lid);
+    });
   }
   lid.position.y = LID_CLOSED_Y;
   scene.add(lid);
@@ -433,7 +580,6 @@ export function createBoxScene(opts: Options): BoxScene {
   resize();
   // the lily models arrive a moment later; draw again once they are in
   modelsLoaded().then(invalidate);
-  onGiftPainted(invalidate);
 
   return {
     resize,
