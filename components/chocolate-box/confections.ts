@@ -303,49 +303,117 @@ function bladeMaterial() {
 
 export type LilyTint = "pink" | "blush" | "white";
 const tints: Record<LilyTint, [number, number, number]> = {
-  // [centre vein, margin, throat]
-  pink: [0xd9668a, 0xfbe9ee, 0xe9f0cf],
-  blush: [0xeaa3b6, 0xfdf3f3, 0xeef2d6],
-  white: [0xf6dfe2, 0xfffaf5, 0xe6eecb],
+  // [deepest pink, petal tips, throat]
+  pink: [0xd4587f, 0xf9dde5, 0xe6edc4],
+  blush: [0xe796ad, 0xfdeef0, 0xecf0d2],
+  white: [0xf3d3da, 0xfffaf6, 0xe4ecc6],
 };
 
+// The lilies are real models (public/models/lily-*.bin): three flowers cut
+// from one sculpted spray. Each file is a count of vertices and triangles,
+// then 16-bit positions and 16-bit triangle indices. Scaled so a flower is
+// about one unit in radius, facing up, with a stub of stem underneath.
+const LILY_FILES = ["lily-a", "lily-b", "lily-c"];
+let lilyShapes: Promise<THREE.BufferGeometry[]> | null = null;
+const lilyTinted = new Map<string, THREE.BufferGeometry>();
+
+// Sculpted models all share one file layout; the chocolates add one byte
+// per vertex saying how far it stands proud of the body (the "relief").
+type Sculpt = { geometry: THREE.BufferGeometry; relief: Uint8Array | null };
+const sculpts = new Map<string, Promise<Sculpt>>();
+
+function loadSculpt(name: string) {
+  let hit = sculpts.get(name);
+  if (!hit) {
+    hit = (async () => {
+      const res = await fetch(`/models/${name}.bin`);
+      if (!res.ok) throw new Error(`could not load ${name}`);
+      const buf = await res.arrayBuffer();
+      const [nv, nt] = new Uint32Array(buf, 0, 2);
+      const packed = new Int16Array(buf, 8, nv * 3);
+      const pos = new Float32Array(nv * 3);
+      for (let i = 0; i < pos.length; i++) pos[i] = (packed[i] / 32767) * 2;
+      const end = 8 + nv * 6 + nt * 6;
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      geometry.setIndex(new THREE.BufferAttribute(new Uint16Array(buf.slice(8 + nv * 6, end)), 1));
+      geometry.computeVertexNormals();
+      geometry.computeBoundingBox();
+      const relief = buf.byteLength >= end + nv ? new Uint8Array(buf, end, nv) : null;
+      return { geometry, relief };
+    })();
+    sculpts.set(name, hit);
+  }
+  return hit;
+}
+
+/** resolves once every model asked for so far has arrived (or failed) */
+export function modelsLoaded() {
+  return Promise.allSettled([...sculpts.values()]);
+}
+
+/** resolves once the lily models have been fetched */
+export function loadLilies() {
+  lilyShapes ??= Promise.all(LILY_FILES.map((name) => loadSculpt(name).then((m) => m.geometry)));
+  return lilyShapes;
+}
+
+/** the same flower shape, painted for one tint */
+function tintedLily(shape: THREE.BufferGeometry, variant: number, tint: LilyTint) {
+  const key = `${variant}:${tint}`;
+  const hit = lilyTinted.get(key);
+  if (hit) return hit;
+  const [deep, tip, throat] = tints[tint].map((c) => new THREE.Color(c));
+  const stem = new THREE.Color(0x6f8a52);
+  const pos = shape.attributes.position;
+  const col = new Float32Array(pos.count * 3);
+  const c = new THREE.Color();
+  const r = rng(variant * 13 + 1);
+  for (let i = 0; i < pos.count; i++) {
+    const y = pos.getY(i);
+    const d = Math.hypot(pos.getX(i), pos.getZ(i));
+    if (d < 0.1 && y < 0.2) c.copy(stem);
+    else {
+      // green-white in the throat, deepest pink just outside it, paling to the tips
+      const t = Math.min(1, d / 1.05);
+      c.copy(deep).lerp(tip, Math.pow(Math.max(0, (t - 0.22) / 0.78), 0.9));
+      c.lerp(throat, Math.pow(Math.max(0, 1 - t / 0.24), 1.5));
+      c.multiplyScalar(0.9 + 0.1 * Math.min(1, y / 0.5)); // petals underneath sit a little darker
+    }
+    const speck = 1 - 0.04 * r();
+    col[i * 3] = c.r * speck;
+    col[i * 3 + 1] = c.g * speck;
+    col[i * 3 + 2] = c.b * speck;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", pos);
+  g.setAttribute("normal", shape.attributes.normal);
+  g.setIndex(shape.index);
+  g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  lilyTinted.set(key, g);
+  return g;
+}
+
 /**
- * A rose lily: the double oriental lily, with whorl on whorl of pointed
- * petals and no stamens, so the centre is a tight bud rather than pollen.
+ * A rose lily, about 0.3 × `size` in radius. Returns an empty group at
+ * once and fills it in when the model has loaded.
  */
 export function roseLily(opts: { size?: number; tint?: LilyTint; seed?: number } = {}) {
   const g = new THREE.Group();
-  const r = rng((opts.seed ?? 1) * 97 + 5);
-  const [mid, edge, throat] = tints[opts.tint ?? "pink"];
-  const mat = bladeMaterial();
-  // count, length, width, lift of the tip (radians), how far the tip rolls back
-  const whorls: [number, number, number, number, number][] = [
-    [6, 0.31, 0.105, 0.1, 0.1],
-    [6, 0.265, 0.098, 0.34, 0.07],
-    [5, 0.21, 0.085, 0.62, 0.045],
-    [4, 0.15, 0.066, 0.95, 0.02],
-    [3, 0.095, 0.046, 1.25, 0],
-  ];
-  let turn = r() * 6.28;
-  whorls.forEach(([count, len, wid, lift, curl], w) => {
-    turn += Math.PI / count + (r() - 0.5) * 0.3;
-    for (let i = 0; i < count; i++) {
-      const L = len * (0.9 + r() * 0.2);
-      const geo = bladeGeometry({
-        length: L, width: wid * (0.92 + r() * 0.16), cup: 0.03 + w * 0.012, arch: 0.02 + r() * 0.015,
-        curl: curl * (0.6 + r() * 0.8), ruffle: 0.007 + r() * 0.006, mid, edge, throat, seed: Math.floor(r() * 1e6),
-      });
-      const petal = mesh(geo, mat);
-      petal.rotation.z = lift + (r() - 0.5) * 0.12;
-      petal.rotation.x = (r() - 0.5) * 0.3;
-      petal.position.set(0.012, 0.012 + w * 0.016, 0);
-      const holder = new THREE.Group();
-      holder.rotation.y = turn + (i / count) * Math.PI * 2 + (r() - 0.5) * 0.18;
-      holder.add(petal);
-      g.add(holder);
-    }
-  });
-  g.scale.setScalar(opts.size ?? 1);
+  const seed = opts.seed ?? 1;
+  const r = rng(seed * 97 + 5);
+  const variant = seed % LILY_FILES.length;
+  const turn = r() * Math.PI * 2;
+  const size = 0.3 * (opts.size ?? 1);
+  loadLilies()
+    .then((shapes) => {
+      const flower = mesh(tintedLily(shapes[variant], variant, opts.tint ?? "pink"), bladeMaterial());
+      // flattened a little so a flower lying on the lid does not tower over it
+      flower.scale.set(size, size * 0.72, size);
+      flower.rotation.y = turn;
+      g.add(flower);
+    })
+    .catch(() => {});
   return g;
 }
 
@@ -391,6 +459,70 @@ function coffeeMaterial() {
     });
   }
   return coffeeMat;
+}
+
+// ── chocolates cut from a sculpted tray (public/models/choc-*.bin) ──
+
+type SculptedOpts = {
+  /** half-width in the cup */
+  size: number;
+  body: number;
+  /** colour of the raised decoration; leave out for a plain piece */
+  accent?: number;
+  /** where on the relief scale the accent starts and is full, 0…1 */
+  band?: [number, number];
+  gloss?: number;
+  turn?: number;
+};
+
+let sculptedMats: Map<number, THREE.Material> | null = null;
+function sculptedMaterial(gloss: number) {
+  sculptedMats ??= new Map();
+  let m = sculptedMats.get(gloss);
+  if (!m) {
+    m = new THREE.MeshPhysicalMaterial({
+      vertexColors: true,
+      roughness: 0.44 - gloss * 0.2,
+      clearcoat: gloss,
+      clearcoatRoughness: 0.3 - gloss * 0.14,
+    });
+    sculptedMats.set(gloss, m);
+  }
+  return m;
+}
+
+/** Returns an empty group at once and fills it in when the model has loaded. */
+function sculpted(file: string, o: SculptedOpts) {
+  const g = new THREE.Group();
+  loadSculpt(file)
+    .then(({ geometry, relief }) => {
+      const n = geometry.attributes.position.count;
+      const col = new Float32Array(n * 3);
+      const body = new THREE.Color(o.body);
+      const accent = new THREE.Color(o.accent ?? o.body);
+      const [lo, hi] = o.band ?? [0.3, 0.6];
+      const c = new THREE.Color();
+      for (let i = 0; i < n; i++) {
+        const t = relief && o.accent !== undefined ? THREE.MathUtils.smoothstep(relief[i] / 255, lo, hi) : 0;
+        c.copy(body).lerp(accent, t);
+        col[i * 3] = c.r;
+        col[i * 3 + 1] = c.g;
+        col[i * 3 + 2] = c.b;
+      }
+      const painted = new THREE.BufferGeometry();
+      painted.setAttribute("position", geometry.attributes.position);
+      painted.setAttribute("normal", geometry.attributes.normal);
+      painted.setIndex(geometry.index);
+      painted.setAttribute("color", new THREE.BufferAttribute(col, 3));
+      const m = mesh(painted, sculptedMaterial(o.gloss ?? 0.6));
+      // tall pieces are pressed down a little so they clear the lid
+      const top = (geometry.boundingBox?.max.y ?? 1) * o.size;
+      m.scale.set(o.size, o.size * Math.min(1, 0.33 / top), o.size);
+      m.rotation.y = o.turn ?? 0;
+      g.add(m);
+    })
+    .catch(() => {});
+  return g;
 }
 
 // ── the paper cup every chocolate sits in ────────────────────
@@ -808,6 +940,18 @@ const builders: Record<ChocolateKind, (m: Mats) => THREE.Group> = {
     }
     return g;
   },
+
+  "sculpted-swirl": () => sculpted("choc-swirl", { size: 0.345, body: palette.milk, gloss: 0.7 }),
+  "berry-dome": () =>
+    sculpted("choc-berry-dome", { size: 0.34, body: palette.dark, accent: palette.white, band: [0.25, 0.55], gloss: 0.7 }),
+  "lily-square": () =>
+    sculpted("choc-ribbon-square", { size: 0.275, body: palette.milk, accent: palette.blond, band: [0.3, 0.7] }),
+  "pearl-square": () =>
+    sculpted("choc-pearl-square", { size: 0.275, body: palette.dark, accent: palette.white, band: [0.3, 0.55], gloss: 0.8 }),
+  blossom: () =>
+    sculpted("choc-blossom", { size: 0.35, body: palette.gianduja, accent: palette.blush, band: [0.1, 0.5], gloss: 0.4 }),
+  rosette: () =>
+    sculpted("choc-rosette", { size: 0.34, body: palette.white, accent: palette.caramel, band: [0.35, 0.75], gloss: 0.5 }),
 };
 
 export function buildChocolate(kind: ChocolateKind, mats: Mats) {
