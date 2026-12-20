@@ -148,8 +148,12 @@ export default async function ProjectPage({ params }: { params: Params }) {
                 {sec.images.map((img, i) => (
                   <figure key={i}>
                     {img.src && img.w && img.h ? (
-                      // a chart or table: shown whole, on white
-                      <div className="overflow-hidden rounded-2xl bg-white p-4 md:p-6">
+                      // a chart, table or drawing: shown whole, on white (or dark)
+                      <div
+                        className={`overflow-hidden rounded-2xl ${
+                          img.dark ? "border border-line bg-[#0b0b0c] p-1" : "bg-white p-4 md:p-6"
+                        }`}
+                      >
                         <Image
                           src={img.src}
                           alt={img.caption ?? `${project.title}: ${sec.heading}`}
