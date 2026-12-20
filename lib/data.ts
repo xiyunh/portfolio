@@ -172,6 +172,8 @@ export type Project = {
   description: string;
   // optional — the year label is hidden when omitted
   year?: string;
+  // optional — people you built it with, shown as "With" on the project page
+  collaborators?: string[];
   tech: string[];
   // optional links — omit either one and its button disappears
   live?: string;
@@ -391,6 +393,7 @@ export const projects: Project[] = [
     title: "Music Genre & Handwriting Recognition",
     tags: ["Machine Learning", "Python"],
     year: "2026",
+    collaborators: ["Zachary Song", "Ling Casenas", "Trevor Tan"],
     description:
       "Two classifiers built from the ground up. A CNN that reads mel-spectrograms of 3-second audio clips to name one of ten genres — ensembling three seeds lifted test accuracy from 80.5% to 86% per track. And a PyTorch digit recognizer trained on MNIST that reaches 96.89% test accuracy.",
     image: "/projects/mnist-confusion-matrix.jpg",
