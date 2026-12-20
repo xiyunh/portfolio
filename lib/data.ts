@@ -195,7 +195,8 @@ export type Project = {
 // it empty to show a "placeholder image" block until one is ready.
 // For a chart or table, also give its pixel size (`w`, `h`): it is then shown
 // whole on a white panel instead of cropped to fill the slot.
-export type StudyImage = { src?: string; caption?: string; w?: number; h?: number };
+// `dark: true` puts it on a dark panel instead, for drawings with a dark background.
+export type StudyImage = { src?: string; caption?: string; w?: number; h?: number; dark?: boolean };
 export type Study = {
   /** one line laid over the cover image */
   tagline: string;
@@ -247,6 +248,104 @@ export const projects: Project[] = [
             "The matcher runs the same pipeline on the camera feed and issues drone directives — orbit, ascend, move closer — plus coaching for the subject. It auto-captures the moment the composition locks.",
           ],
           images: [{}],
+        },
+      ],
+    },
+  },
+  {
+    slug: "sensor-board",
+    title: "Capacitive Sensing Board",
+    tags: ["Electronics", "PCB Design"],
+    year: "2026",
+    description:
+      "A two-layer ESP32-S3 board that reads capacitance and temperature — schematic, layout and bill of materials done in Fusion 360 Electronics, with 34 parts for $17.87.",
+    image: "/projects/sensor-board.png",
+    tech: ["Fusion 360 Electronics", "ESP32-S3", "FDC2214", "I2C", "PCB Layout"],
+    gradient: ["#e0483a", "#1a0f0e"],
+    study: {
+      tagline: "Capacitance and temperature on one small board.",
+      lead: "A two-layer ESP32-S3 board that reads capacitance and temperature, taken from schematic to routed layout and a priced bill of materials.",
+      stats: [
+        { value: "34", label: "parts placed" },
+        { value: "$17.87", label: "bill of materials" },
+        { value: "33 × 69 mm", label: "board outline" },
+        { value: "2", label: "copper layers" },
+      ],
+      sections: [
+        {
+          heading: "Overview",
+          body: [
+            "The board pairs an ESP32-S3 module with a capacitance-to-digital converter and an analog temperature sensor. I drew the schematic, made the part footprints, laid out and routed the board, and priced every part.",
+          ],
+          images: [
+            {
+              src: "/projects/sensor-board.png",
+              w: 2130,
+              h: 1200,
+              dark: true,
+              caption:
+                "The routed board. Red is top copper over a ground pour, blue is bottom copper, green is the two sensing pads.",
+            },
+          ],
+        },
+        {
+          heading: "The controller",
+          body: [
+            "The schematic is split into blocks. The first is the ESP32-S3 module with its reset and boot buttons, two debug LEDs and a micro-USB port.",
+          ],
+          images: [
+            {
+              src: "/projects/sensor-sch-mcu.png",
+              w: 1390,
+              h: 1040,
+              dark: true,
+              caption: "ESP32-S3 block: module, buttons, debug LEDs and USB.",
+            },
+          ],
+        },
+        {
+          heading: "Sensing",
+          body: [
+            "Capacitance is read by a TI FDC2214. Each of its two channels has a 10 µH inductor and a 10 pF capacitor as its tank, a 40 MHz oscillator provides the reference clock, and the chip talks to the ESP32 over I2C with 10 kΩ pull-ups. One channel runs out to a pair of large pads on the board, one on the signal and one on ground.",
+            "A TMP236 temperature sensor feeds an analog pin on the ESP32.",
+          ],
+          images: [
+            {
+              src: "/projects/sensor-sch-sense.png",
+              w: 2210,
+              h: 710,
+              dark: true,
+              caption: "Temperature sensor (left) and the capacitance converter with its two tank circuits and clock.",
+            },
+          ],
+        },
+        {
+          heading: "Power",
+          body: [
+            "The board runs from USB or from a 5 V pin header. A P-channel MOSFET and a Schottky diode sit between the two inputs, a 3.3 V regulator supplies everything else, and a Zener diode and a power LED sit on the 3.3 V rail.",
+          ],
+          images: [
+            {
+              src: "/projects/sensor-sch-power.png",
+              w: 1190,
+              h: 590,
+              dark: true,
+              caption: "Power block: input selection, regulator and the 5 V header.",
+            },
+          ],
+        },
+        {
+          heading: "Layout",
+          body: [
+            "The outline is 33 × 69 mm with rounded corners. The ESP32 module sits at one end with its antenna at the board edge, the converter and its tank circuits sit at the other end beside the sensing pads, and the power parts run down one side.",
+            "Almost all routing is on the top layer over a ground pour. Twelve vias carry a handful of traces to the bottom layer where they need to cross.",
+          ],
+        },
+        {
+          heading: "Bill of materials",
+          body: [
+            "The parts list has 20 line items and 34 parts, all sourced from DigiKey, for $17.87 a board. The converter is the largest single cost at $6.92, followed by the ESP32-S3 module at $2.80 and the oscillator at $2.00.",
+          ],
         },
       ],
     },
