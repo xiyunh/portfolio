@@ -185,6 +185,22 @@ export type Project = {
   gallery?: string[];
   // two hex colors used by the generated preview panel
   gradient: [string, string];
+  // the long-form write-up on the project's own page
+  study?: Study;
+};
+
+// A project page reads top to bottom: the line over the cover image, a short
+// lead, a row of numbers, then sections. Each section can end with image
+// slots: give a slot a `src` (a path in /public) to show a picture, or leave
+// it empty to show a "placeholder image" block until one is ready.
+export type StudyImage = { src?: string; caption?: string };
+export type Study = {
+  /** one line laid over the cover image */
+  tagline: string;
+  /** a sentence or two under the cover */
+  lead: string;
+  stats?: { value: string; label: string }[];
+  sections: { heading: string; body: string[]; images?: StudyImage[] }[];
 };
 
 export const projects: Project[] = [
@@ -199,6 +215,39 @@ export const projects: Project[] = [
     tech: ["Python", "OpenCV", "ONNX Runtime", "MoveNet", "PnP Pose Estimation", "MAVSDK-ready"],
     source: "https://github.com/xiyunh/pixi",
     gradient: ["#cdb7f3", "#1f1a2e"],
+    study: {
+      tagline: "Show it a photo. It finds where the camera stood.",
+      lead: "Pixi takes a reference photo, works out where the camera was, then guides a drone and its subject until the live shot matches.",
+      sections: [
+        {
+          heading: "Overview",
+          body: [
+            "Hand it a reference photo — a Pinterest shot — and it works out where the camera stood. A live matcher then runs the same pipeline on the camera feed until the composition locks.",
+          ],
+          images: [{}],
+        },
+        {
+          heading: "The problem",
+          body: [
+            "A reference photo shows the result, not how it was taken. Recreating it means knowing the camera's azimuth, elevation, distance, and framing relative to the subject.",
+          ],
+        },
+        {
+          heading: "The approach",
+          body: [
+            "MoveNet pose estimation feeds a multi-hypothesis PnP solve against 3D body and head templates, recovering the camera's azimuth, elevation, distance, and framing.",
+          ],
+          images: [{}, {}],
+        },
+        {
+          heading: "Live matching",
+          body: [
+            "The matcher runs the same pipeline on the camera feed and issues drone directives — orbit, ascend, move closer — plus coaching for the subject. It auto-captures the moment the composition locks.",
+          ],
+          images: [{}],
+        },
+      ],
+    },
   },
   {
     slug: "rocket-engine",
@@ -210,6 +259,31 @@ export const projects: Project[] = [
     image: "/projects/rocket-thrust-map.png",
     tech: ["RocketCEA", "Python", "MATLAB", "NumPy / Matplotlib"],
     gradient: ["#f5b0bd", "#2a1a1e"],
+    study: {
+      tagline: "Sweeping the design space of a rocket engine.",
+      lead: "Propulsion work for Rocket Project UCLA: parametric analyses of engine performance, and the thrust models and trade-off plots built from them.",
+      stats: [{ value: "3", label: "parameters swept" }],
+      sections: [
+        {
+          heading: "Overview",
+          body: ["Propulsion work for Rocket Project UCLA, analysing how engine performance changes across the design space."],
+          images: [{}],
+        },
+        {
+          heading: "The approach",
+          body: [
+            "I ran parametric analyses of engine performance with RocketCEA, sweeping chamber pressure, O/F ratio, and nozzle expansion ratio within the design constraints.",
+            "From those runs I built thrust models and trade-off plots in Python and MATLAB.",
+          ],
+          images: [{}, {}],
+        },
+        {
+          heading: "What it was used for",
+          body: ["The models and plots were used to tighten constraints on nozzle geometry, injector flow rate, and materials."],
+          images: [{}],
+        },
+      ],
+    },
   },
   {
     slug: "recognition",
@@ -225,6 +299,35 @@ export const projects: Project[] = [
       { label: "MNIST slides", href: "/projects/mnist-slides.pdf" },
     ],
     gradient: ["#b9d2f2", "#141c2a"],
+    study: {
+      tagline: "Two classifiers, built from the ground up.",
+      lead: "A CNN that names the genre of a music clip from its mel-spectrogram, and a PyTorch digit recognizer trained on MNIST.",
+      stats: [
+        { value: "86%", label: "genre accuracy per track" },
+        { value: "96.89%", label: "MNIST test accuracy" },
+        { value: "10", label: "genres" },
+        { value: "3", label: "seeds ensembled" },
+      ],
+      sections: [
+        {
+          heading: "Overview",
+          body: ["Two classifiers built from the ground up: one for music genres, one for handwritten digits."],
+        },
+        {
+          heading: "Music genre",
+          body: [
+            "A CNN reads mel-spectrograms of 3-second audio clips to name one of ten genres.",
+            "Ensembling three seeds lifted test accuracy from 80.5% to 86% per track.",
+          ],
+          images: [{}, {}],
+        },
+        {
+          heading: "Handwriting",
+          body: ["A PyTorch digit recognizer trained on MNIST reaches 96.89% test accuracy."],
+          images: [{}],
+        },
+      ],
+    },
   },
   {
     slug: "star-compass",
@@ -237,6 +340,37 @@ export const projects: Project[] = [
     tech: ["Arduino", "C++", "AccelStepper", "28BYJ-48 Steppers", "Spherical Astronomy"],
     source: "https://github.com/xiyunh/starcompass",
     gradient: ["#a9c3f0", "#151b2b"],
+    study: {
+      tagline: "An arrow that stays on a star as the sky turns.",
+      lead: "A two-axis pointer that aims at a chosen star and keeps it there, with the astronomy written from scratch on an Arduino.",
+      stats: [
+        { value: "2", label: "axes" },
+        { value: "1 s", label: "between re-aims" },
+      ],
+      sections: [
+        {
+          heading: "Overview",
+          body: ["A two-axis pointer that aims an arrow at a chosen star and keeps it there as the sky turns."],
+          images: [{}],
+        },
+        {
+          heading: "The problem",
+          body: ["A star does not hold still. As the sky turns, its altitude and azimuth keep changing, so a pointer has to keep re-aiming."],
+        },
+        {
+          heading: "The approach",
+          body: [
+            "An Arduino converts the star's RA/Dec to altitude and azimuth from local sidereal time. The J2000 day count, GMST, and the alt-az transform are written from scratch.",
+          ],
+          images: [{}],
+        },
+        {
+          heading: "Motion",
+          body: ["Two stepper motors drive the pointer, re-aiming every second and unwrapping azimuth so it never spins the long way around north."],
+          images: [{}, {}],
+        },
+      ],
+    },
   },
   {
     slug: "drone",
@@ -248,6 +382,27 @@ export const projects: Project[] = [
     image: "/projects/drone-flight.jpg",
     tech: ["Pixhawk", "Fusion 360", "3D Printing", "FlySky RC", "Brushless Motors & ESCs"],
     gradient: ["#cdb7f3", "#1f1a2e"],
+    study: {
+      tagline: "Find it, fly to it, pick it up.",
+      lead: "A custom quadcopter built to find an object, fly to it, and pick it up on its own.",
+      sections: [
+        {
+          heading: "Overview",
+          body: ["A custom quadcopter built to find an object, fly to it, and pick it up on its own."],
+          images: [{}],
+        },
+        {
+          heading: "The build",
+          body: ["The frame is 3D-printed, designed in Fusion 360 around a Pixhawk flight controller."],
+          images: [{}, {}],
+        },
+        {
+          heading: "Seeing and grabbing",
+          body: ["A camera looks for the object, and a servo-driven grabber is positioned in its field of view."],
+          images: [{}],
+        },
+      ],
+    },
   },
   {
     slug: "satellite",
@@ -265,6 +420,38 @@ export const projects: Project[] = [
       },
     ],
     gradient: ["#cdb7f3", "#1f1a2e"],
+    study: {
+      tagline: "Darker satellites, from a coating 625 nm thick.",
+      lead: "A research paper on darkening low-Earth-orbit satellites with porous amorphous-carbon nanocoatings.",
+      stats: [
+        { value: "83%", label: "less solar-weighted reflectance" },
+        { value: "~2", label: "magnitudes dimmer, predicted" },
+        { value: "625 nm", label: "optimal thickness" },
+        { value: "0.35", label: "optimal porosity" },
+      ],
+      sections: [
+        {
+          heading: "Overview",
+          body: ["A research paper on darkening low-Earth-orbit satellites with porous amorphous-carbon nanocoatings."],
+          images: [{}],
+        },
+        {
+          heading: "The approach",
+          body: [
+            "I modelled the coating with a Bruggeman effective-medium approximation and the transfer-matrix method, then swept porosity and thickness.",
+          ],
+          images: [{}, {}],
+        },
+        {
+          heading: "Results",
+          body: [
+            "The sweep found an optimum at p ≈ 0.35 and 625 nm that cuts solar-weighted reflectance by 83%.",
+            "That is a predicted dimming of about 2 magnitudes, more than double SpaceX's Darksat.",
+          ],
+          images: [{}],
+        },
+      ],
+    },
   },
   {
     slug: "orchestra",
@@ -280,6 +467,26 @@ export const projects: Project[] = [
       { label: "Watch: We Care a Lot", href: "https://youtu.be/NbZ0bh51bEo" },
     ],
     gradient: ["#f3a7c9", "#2a1a23"],
+    study: {
+      tagline: "An orchestra of robots, playing live.",
+      lead: "A Wi-Fi-synchronized orchestra of robotic instruments, built from scratch at Penn's Engineering Summer Academy.",
+      sections: [
+        {
+          heading: "Overview",
+          body: ["A Wi-Fi-synchronized orchestra of robotic instruments built from scratch at Penn's Engineering Summer Academy."],
+          images: [{}],
+        },
+        {
+          heading: "The build",
+          body: ["Microcontrollers drive solenoids and servos on laser-cut and 3D-printed mechanisms, kept in time with each other over Wi-Fi."],
+          images: [{}, {}],
+        },
+        {
+          heading: "The performance",
+          body: ["The orchestra performed full songs live for a public showcase. Two of them are below."],
+        },
+      ],
+    },
   },
   {
     slug: "blender",
@@ -291,5 +498,26 @@ export const projects: Project[] = [
     image: "/projects/blender-street-3.png",
     tech: ["Blender", "Roblox Studio", "PBR Materials"],
     gradient: ["#f6bcd6", "#2c1a24"],
+    study: {
+      tagline: "A lamp-lit street you can walk through.",
+      lead: "An ornate European street built entirely in Blender, then brought into Roblox Studio to explore in real time.",
+      sections: [
+        {
+          heading: "Overview",
+          body: ["An ornate, lamp-lit European street built entirely in Blender and walked through in real time in Roblox Studio."],
+          images: [{}],
+        },
+        {
+          heading: "The build",
+          body: ["Everything is modelled in Blender: façades, stonework, ironwork, and climbing ivy."],
+          images: [{}, {}],
+        },
+        {
+          heading: "In real time",
+          body: ["The street was brought into Roblox Studio to walk through, with emissive lighting and volumetric haze."],
+          images: [{}],
+        },
+      ],
+    },
   },
 ];
