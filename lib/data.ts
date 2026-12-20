@@ -261,7 +261,7 @@ export const projects: Project[] = [
     year: "2026",
     description:
       "A two-layer ESP32-S3 board that reads capacitance and temperature — schematic, layout and bill of materials done in Fusion 360 Electronics, with 34 parts for $17.87.",
-    image: "/projects/sensor-board.png",
+    image: "/projects/sensor-labels.jpg",
     tech: ["Fusion 360 Electronics", "ESP32-S3", "FDC2214", "I2C", "PCB Layout"],
     gradient: ["#e0483a", "#1a0f0e"],
     study: {
@@ -281,12 +281,18 @@ export const projects: Project[] = [
           ],
           images: [
             {
-              src: "/projects/sensor-board.png",
-              w: 2130,
-              h: 1200,
+              src: "/projects/sensor-place.jpg",
+              w: 1050,
+              h: 1510,
               dark: true,
-              caption:
-                "The routed board. Red is top copper over a ground pour, blue is bottom copper, green is the two sensing pads.",
+              caption: "Parts placed on the board in Fusion 360, before routing. The yellow lines are the connections still to be routed.",
+            },
+            {
+              src: "/projects/sensor-labels.jpg",
+              w: 1500,
+              h: 1080,
+              dark: true,
+              caption: "The same layout with part names shown.",
             },
           ],
         },
@@ -297,11 +303,11 @@ export const projects: Project[] = [
           ],
           images: [
             {
-              src: "/projects/sensor-sch-mcu.png",
-              w: 1390,
-              h: 1040,
+              src: "/projects/sensor-sch-a.jpg",
+              w: 2000,
+              h: 840,
               dark: true,
-              caption: "ESP32-S3 block: module, buttons, debug LEDs and USB.",
+              caption: "Schematic: the ESP32-S3 with its buttons, USB port and debug LEDs on the left, power management on the right.",
             },
           ],
         },
@@ -313,11 +319,11 @@ export const projects: Project[] = [
           ],
           images: [
             {
-              src: "/projects/sensor-sch-sense.png",
-              w: 2210,
-              h: 710,
+              src: "/projects/sensor-sch-b.jpg",
+              w: 2000,
+              h: 880,
               dark: true,
-              caption: "Temperature sensor (left) and the capacitance converter with its two tank circuits and clock.",
+              caption: "Schematic: the temperature sensor (left) and the capacitance converter with its two tank circuits and clock.",
             },
           ],
         },
@@ -325,15 +331,6 @@ export const projects: Project[] = [
           heading: "Power",
           body: [
             "The board runs from USB or from a 5 V pin header. A P-channel MOSFET and a Schottky diode sit between the two inputs, a 3.3 V regulator supplies everything else, and a Zener diode and a power LED sit on the 3.3 V rail.",
-          ],
-          images: [
-            {
-              src: "/projects/sensor-sch-power.png",
-              w: 1190,
-              h: 590,
-              dark: true,
-              caption: "Power block: input selection, regulator and the 5 V header.",
-            },
           ],
         },
         {
