@@ -407,25 +407,84 @@ export const projects: Project[] = [
         { value: "86%", label: "genre accuracy per track" },
         { value: "96.89%", label: "MNIST test accuracy" },
         { value: "10", label: "genres" },
-        { value: "3", label: "seeds ensembled" },
+        { value: "3", label: "models ensembled" },
       ],
       sections: [
         {
           heading: "Overview",
-          body: ["Two classifiers built from the ground up: one for music genres, one for handwritten digits."],
-        },
-        {
-          heading: "Music genre",
           body: [
-            "A CNN reads mel-spectrograms of 3-second audio clips to name one of ten genres.",
-            "Ensembling three seeds lifted test accuracy from 80.5% to 86% per track.",
+            "Two group projects in classification. The first predicts one of ten music genres from an audio sample by turning the audio into an image and classifying that. The second reads handwritten digits.",
+            "For the genre model we also tested whether averaging three copies of the same network beats relying on one. It does.",
           ],
-          images: [{}, {}],
         },
         {
-          heading: "Handwriting",
-          body: ["A PyTorch digit recognizer trained on MNIST reaches 96.89% test accuracy."],
-          images: [{}],
+          heading: "Music genre: the data",
+          body: [
+            "We used the GTZAN dataset: 1,000 tracks, 100 for each of ten genres, each 30 seconds long and sampled at 22,050 Hz. One jazz file turned out to be corrupted, leaving 999 usable tracks.",
+            "The dataset ships with ready-made spectrogram images, but we generated our own from the raw audio. That gave us control over the number of mel bands, the decibel scaling and the output size, and real numeric values instead of colour screenshots of a plot.",
+            "Each track becomes a mel-spectrogram with a 2,048-sample window, a 512-sample hop (about 23 ms a step) and 128 mel bands, scaled to decibels. It is then cut into ten 3-second segments, and each segment is scaled between 0 and 1.",
+            "Segmenting was the biggest single gain. Before it, the model reached about 90% accuracy on the training set and 10% on validation: it had memorised the training tracks and was guessing on everything else. The train and test split is done by track, so segments of one song never land on both sides.",
+          ],
+        },
+        {
+          heading: "Music genre: the model",
+          body: [
+            "The network takes a 128 × 256 input and has four convolutional blocks. Each block is two 3 × 3 convolutions, each followed by batch normalisation, then max pooling to halve the resolution. Two stacked convolutions see a larger area than one and add a second non-linearity.",
+            "Lowering the batch-normalisation momentum from 0.99 to 0.85 helped the model adapt faster and got validation accuracy off 10%. Global average pooling at the end replaced flattening, which had been far too slow to train.",
+            "The ensemble is three of these networks trained with different seeds, with their predictions averaged.",
+          ],
+        },
+        {
+          heading: "Music genre: results",
+          body: [
+            "A single network reached 75.9% accuracy per segment and 80.5% per track. The ensemble reached 81% per segment and 86% per track.",
+            "Classical had perfect recall: the ensemble caught all 20 classical test tracks. Metal had perfect precision. Rock was the hardest genre to recognise, and pop had the lowest precision, which suggests the model falls back on pop as its default guess.",
+            "The main lesson was that data quantity, data quality and normalisation mattered more than model size. Our first network had around 1.2 million parameters; cutting it to about 30,000 made it train faster and it may also have been more accurate.",
+          ],
+        },
+        {
+          heading: "Handwriting: the data",
+          body: [
+            "The digit recognizer is written in PyTorch and trained on MNIST: 28 × 28 greyscale images of handwritten digits, loaded in batches of 64.",
+          ],
+          images: [
+            {
+              src: "/projects/mnist-digits.png",
+              w: 579,
+              h: 463,
+              caption: "A sample of the MNIST digits the model trains on.",
+            },
+          ],
+        },
+        {
+          heading: "Handwriting: the model",
+          body: [
+            "The first version was three fully connected layers (784 to 128 to 64 to 10) with ReLU and dropout of 0.3 between them.",
+            "The final version has four layers (784 to 128 to 128 to 64 to 10) and adds two skip connections: the flattened input is projected to 128 values and added to the first layer's output, and the first layer's output is added to the second's.",
+          ],
+          images: [
+            {
+              src: "/projects/mnist-loss.png",
+              w: 615,
+              h: 484,
+              caption: "Training loss over roughly 4,700 iterations.",
+            },
+          ],
+        },
+        {
+          heading: "Handwriting: results",
+          body: [
+            "The model reaches 96.89% accuracy on the test set. Its most common mistake is reading a 9 as a 4, which it did 32 times.",
+            "Next steps we noted: a grid search over the hyperparameters, and the EMNIST dataset, which adds letters.",
+          ],
+          images: [
+            {
+              src: "/projects/mnist-confusion.png",
+              w: 736,
+              h: 644,
+              caption: "Confusion matrix on the test set. Rows are the true digit, columns the predicted one.",
+            },
+          ],
         },
       ],
     },
