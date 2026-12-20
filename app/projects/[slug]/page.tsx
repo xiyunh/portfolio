@@ -80,6 +80,12 @@ export default async function ProjectPage({ params }: { params: Params }) {
             <dt className="label">Stack</dt>
             <dd className="mt-3 text-lg leading-relaxed">{project.tech.join(" · ")}</dd>
           </div>
+          {project.collaborators && project.collaborators.length > 0 && (
+            <div className="sm:col-span-3">
+              <dt className="label">With</dt>
+              <dd className="mt-3 text-lg leading-relaxed">{project.collaborators.join(" · ")}</dd>
+            </div>
+          )}
         </dl>
 
         {external.length > 0 && (
