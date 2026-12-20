@@ -159,6 +159,8 @@ export default async function ProjectPage({ params }: { params: Params }) {
                         className={`overflow-hidden rounded-2xl ${
                           img.dark ? "border border-line bg-[#0b0b0c] p-1" : "bg-white p-4 md:p-6"
                         }`}
+                        // never stretch a small figure past its own size
+                        style={{ maxWidth: img.w + 48 }}
                       >
                         <Image
                           src={img.src}
