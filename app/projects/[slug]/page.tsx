@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import CoverImage from "@/components/CoverImage";
@@ -143,10 +144,22 @@ export default async function ProjectPage({ params }: { params: Params }) {
               ))}
             </div>
             {sec.images && sec.images.length > 0 && (
-              <div className={`mt-8 grid gap-6 ${sec.images.length > 1 ? "sm:grid-cols-2" : ""}`}>
+              <div className={`mt-8 grid items-start gap-6 ${sec.images.length > 1 ? "sm:grid-cols-2" : ""}`}>
                 {sec.images.map((img, i) => (
                   <figure key={i}>
-                    {img.src ? (
+                    {img.src && img.w && img.h ? (
+                      // a chart or table: shown whole, on white
+                      <div className="overflow-hidden rounded-2xl bg-white p-4 md:p-6">
+                        <Image
+                          src={img.src}
+                          alt={img.caption ?? `${project.title}: ${sec.heading}`}
+                          width={img.w}
+                          height={img.h}
+                          sizes="(min-width: 1152px) 1056px, 100vw"
+                          className="h-auto w-full"
+                        />
+                      </div>
+                    ) : img.src ? (
                       <div className="card-glow relative aspect-[16/10] overflow-hidden rounded-2xl">
                         <CoverImage src={img.src} alt={img.caption ?? `${project.title}: ${sec.heading}`} sizes="(min-width: 768px) 50vw, 100vw" />
                       </div>

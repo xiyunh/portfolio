@@ -193,7 +193,9 @@ export type Project = {
 // lead, a row of numbers, then sections. Each section can end with image
 // slots: give a slot a `src` (a path in /public) to show a picture, or leave
 // it empty to show a "placeholder image" block until one is ready.
-export type StudyImage = { src?: string; caption?: string };
+// For a chart or table, also give its pixel size (`w`, `h`): it is then shown
+// whole on a white panel instead of cropped to fill the slot.
+export type StudyImage = { src?: string; caption?: string; w?: number; h?: number };
 export type Study = {
   /** one line laid over the cover image */
   tagline: string;
@@ -422,33 +424,99 @@ export const projects: Project[] = [
     gradient: ["#cdb7f3", "#1f1a2e"],
     study: {
       tagline: "Darker satellites, from a coating 625 nm thick.",
-      lead: "A research paper on darkening low-Earth-orbit satellites with porous amorphous-carbon nanocoatings.",
+      lead: "A research paper modelling porous amorphous-carbon nanocoatings as a way to make low-Earth-orbit satellites reflect less sunlight.",
       stats: [
-        { value: "83%", label: "less solar-weighted reflectance" },
-        { value: "~2", label: "magnitudes dimmer, predicted" },
+        { value: "83%", label: "less solar-weighted reflectance than bare aluminum" },
+        { value: "1.96", label: "magnitudes dimmer per satellite, predicted" },
         { value: "625 nm", label: "optimal thickness" },
         { value: "0.35", label: "optimal porosity" },
       ],
       sections: [
         {
           heading: "Overview",
-          body: ["A research paper on darkening low-Earth-orbit satellites with porous amorphous-carbon nanocoatings."],
-          images: [{}],
+          body: [
+            "The paper asks whether a thin coating can do what sunshades and dark paint have not: make satellites dim enough to stop spoiling the night sky.",
+            "I simulated amorphous-carbon coatings on aluminum across 400–900 nm under the AM1.5G solar spectrum, varied their porosity and thickness, and ranked each design by how much sunlight it reflects.",
+          ],
+        },
+        {
+          heading: "The problem",
+          body: [
+            "The number of active satellites in low Earth orbit has more than doubled since 2019, and Starlink alone is seeking approval for up to 42,000. They reflect sunlight back to Earth.",
+            "Modelling for the Vera Rubin Observatory suggests the darkest part of the night sky will become 7.5% brighter over the next decade, and that up to 40% of its images in the first ten years will be compromised by satellite streaks.",
+            "Existing fixes fall short. SpaceX's Darksat, with a diffuse black coating, measured about 0.8 magnitudes dimmer; roughly 3 magnitudes are needed to remove streaks from wide-field exposures. Its sunshade design, VisorSat, did better but was discontinued.",
+          ],
         },
         {
           heading: "The approach",
           body: [
-            "I modelled the coating with a Bruggeman effective-medium approximation and the transfer-matrix method, then swept porosity and thickness.",
+            "Amorphous carbon absorbs across the visible spectrum, is inert and mechanically robust, outgasses little in vacuum, and can be deposited with standard processes. Making it porous changes its effective refractive index.",
+            "The model has three parts. A Bruggeman effective-medium approximation gives the optical constants of the porous film. The transfer-matrix method computes reflectance at each wavelength for the air / coating / aluminum stack. Integrating that against the solar spectrum gives one number per design: solar-weighted reflectance (SWR).",
+            "I swept porosity from 0 to 0.9 in steps of 0.05 and thickness from 50 to 2000 nm in steps of 50 nm, and estimated the change in apparent magnitude from the ratio of coated to bare SWR.",
           ],
-          images: [{}, {}],
         },
         {
           heading: "Results",
           body: [
-            "The sweep found an optimum at p ≈ 0.35 and 625 nm that cuts solar-weighted reflectance by 83%.",
-            "That is a predicted dimming of about 2 magnitudes, more than double SpaceX's Darksat.",
+            "Bare aluminum has an SWR of 0.927. Every coating lowers it, and reflectance falls steadily as the film gets thicker instead of oscillating the way an interference coating would.",
           ],
-          images: [{}],
+          images: [
+            {
+              src: "/projects/satellite-fig1.png",
+              w: 1588,
+              h: 976,
+              caption: "Fig. 1. Solar-weighted reflectance against coating thickness for five porosities. All curves decay; none oscillate.",
+            },
+          ],
+        },
+        {
+          heading: "At 150 nm",
+          body: [
+            "At a thin 150 nm, denser films do best: SWR is 0.389 with no porosity and 0.456 at 0.5. Reflectance dips in the 400–500 nm range and rises toward the near-infrared.",
+          ],
+          images: [
+            {
+              src: "/projects/satellite-fig2.png",
+              w: 1588,
+              h: 976,
+              caption: "Fig. 2. Reflectance by wavelength at 150 nm thickness.",
+            },
+            {
+              src: "/projects/satellite-table1.png",
+              w: 1136,
+              h: 450,
+              caption: "Table 1. Simulation results at 150 nm for varying porosity.",
+            },
+          ],
+        },
+        {
+          heading: "The optimum",
+          body: [
+            "Across the whole sweep, the best design is a porosity of about 0.35 at about 625 nm, with an SWR of 0.157. That is 83% less than bare aluminum, or a predicted 1.96 magnitudes dimmer per satellite.",
+          ],
+          images: [
+            {
+              src: "/projects/satellite-fig3.png",
+              w: 1712,
+              h: 976,
+              caption: "Fig. 3. SWR across porosity and thickness, with the optimum starred. Green is lower reflectance.",
+            },
+          ],
+        },
+        {
+          heading: "What it means",
+          body: [
+            "The coating works as an absorber, not an interference filter. That makes it relatively insensitive to small thickness variations, which loosens manufacturing tolerances.",
+            "It suppresses visible light while keeping a substantial share of near-infrared reflectivity, so it disturbs a satellite's thermal balance less than broadband absorbers do.",
+            "The predicted 1.96 magnitudes is about 2.5 times Darksat's measured 0.8. It still falls short of the 3-magnitude target, but even at 150 nm the model gives 0.75–0.94 magnitudes, already past Darksat.",
+          ],
+        },
+        {
+          heading: "Limits and next steps",
+          body: [
+            "The model covers only specular reflectance at near-normal incidence, uses approximate optical constants from laboratory films, and does not assess adhesion or durability under thermal cycling and vacuum.",
+            "Next would be fabricating the films and measuring them, testing durability under UV, atomic oxygen and thermal cycling, and extending the model to graded-index and multilayer designs.",
+          ],
         },
       ],
     },
