@@ -121,7 +121,7 @@ export const artGallery: ArtCategory[] = [
       { title: "Sailor Moon", medium: "colored pencil", image: "/art/sailor-moon.jpg", w: 646, h: 746 },
       { title: "Reversible Octopi", medium: "colored pencil", image: "/art/octopus-plushies.jpg", w: 420, h: 436 },
       { title: "Handsome Squidward", medium: "digital", image: "/art/handsome-squidward.jpg", w: 494, h: 512 },
-      { title: "Apron", medium: "digital", image: "/art/apron-illustration.jpg", w: 1600, h: 1118 },
+      { title: "Blender Creation", medium: "Blender", image: "/art/blender-street.jpg", w: 1600, h: 1000 },
     ],
   },
   {
@@ -710,38 +710,6 @@ export const projects: Project[] = [
         {
           heading: "The performance",
           body: ["The orchestra performed full songs live for a public showcase. Two of them are below."],
-        },
-      ],
-    },
-  },
-  {
-    slug: "blender",
-    title: "Blender Creation",
-    tags: ["3D", "Blender"],
-    year: "2022",
-    description:
-      "An ornate, lamp-lit European street built entirely in Blender — façades, stonework, ironwork, and climbing ivy — then brought into Roblox Studio to walk through in real time with emissive lighting and volumetric haze.",
-    image: "/projects/blender-street-3.png",
-    tech: ["Blender", "Roblox Studio", "PBR Materials"],
-    gradient: ["#f6bcd6", "#2c1a24"],
-    study: {
-      tagline: "A lamp-lit street you can walk through.",
-      lead: "An ornate European street built entirely in Blender, then brought into Roblox Studio to explore in real time.",
-      sections: [
-        {
-          heading: "Overview",
-          body: ["An ornate, lamp-lit European street built entirely in Blender and walked through in real time in Roblox Studio."],
-          images: [{}],
-        },
-        {
-          heading: "The build",
-          body: ["Everything is modelled in Blender: façades, stonework, ironwork, and climbing ivy."],
-          images: [{}, {}],
-        },
-        {
-          heading: "In real time",
-          body: ["The street was brought into Roblox Studio to walk through, with emissive lighting and volumetric haze."],
-          images: [{}],
         },
       ],
     },
