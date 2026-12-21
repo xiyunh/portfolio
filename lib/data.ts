@@ -107,6 +107,8 @@ export type ArtPiece = {
   image: string;
   w: number;
   h: number;
+  // more pictures of the same piece — the card then gets arrows to flip through them
+  more?: string[];
 };
 
 export type ArtCategory = { id: string; label: string; items: ArtPiece[] };
