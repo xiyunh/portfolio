@@ -676,6 +676,8 @@ export const projects: Project[] = [
       "AccelStepper",
       "28BYJ-48 Steppers",
       "Spherical Astronomy",
+      "SolidWorks",
+      "3D Printing",
     ],
     source: "https://github.com/xiyunh/starcompass",
     gradient: ["#a9c3f0", "#151b2b"],
@@ -685,6 +687,7 @@ export const projects: Project[] = [
       stats: [
         { value: "2", label: "axes" },
         { value: "1 s", label: "between re-aims" },
+        { value: "3", label: "printed parts" },
       ],
       sections: [
         {
@@ -692,7 +695,24 @@ export const projects: Project[] = [
           body: [
             "A two-axis pointer that aims an arrow at a chosen star and keeps it there as the sky turns.",
           ],
-          images: [{}],
+          images: [
+            {
+              src: "/projects/star-compass-built.jpg",
+              w: 1350,
+              h: 1500,
+              dark: true,
+              caption:
+                "The finished compass: the pointer on its motor, on a turntable over the base.",
+            },
+            {
+              src: "/projects/star-compass-wiring.jpg",
+              w: 1440,
+              h: 1600,
+              dark: true,
+              caption:
+                "Inside the base: the microcontroller on a breadboard with the two stepper driver boards.",
+            },
+          ],
         },
         {
           heading: "The problem",
@@ -705,14 +725,43 @@ export const projects: Project[] = [
           body: [
             "An Arduino converts the star's RA/Dec to altitude and azimuth from local sidereal time. The J2000 day count, GMST, and the alt-az transform are written from scratch.",
           ],
-          images: [{}],
         },
         {
           heading: "Motion",
           body: [
             "Two stepper motors drive the pointer, re-aiming every second and unwrapping azimuth so it never spins the long way around north.",
           ],
-          images: [{}, {}],
+        },
+        {
+          heading: "The build",
+          body: [
+            "The body is three 3D-printed parts designed in SolidWorks. A dome base, 110 mm across, holds the electronics and has a slot in its side for the cable. A turntable sits on top and carries a ring that the second stepper motor mounts in. A small clip holds the pointer on that motor's shaft.",
+            "One motor sits inside the base and turns the turntable for azimuth. The other rides on the turntable and tilts the pointer for altitude.",
+          ],
+          images: [
+            {
+              src: "/projects/star-compass-parts.png",
+              w: 2400,
+              h: 896,
+              dark: true,
+              caption: "The three printed parts.",
+            },
+          ],
+        },
+        {
+          heading: "Designing the base",
+          body: [
+            "The base is modelled as a revolved dome with the top opening and the side slot cut out of it.",
+          ],
+          images: [
+            {
+              src: "/projects/star-compass-cad.jpg",
+              w: 1240,
+              h: 940,
+              dark: true,
+              caption: "The base in SolidWorks.",
+            },
+          ],
         },
       ],
     },
