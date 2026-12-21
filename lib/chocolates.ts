@@ -84,7 +84,7 @@ export const chocolates: Chocolate[] = [
       title: piece.title,
       category: shelf.label,
       short: piece.medium,
-      images: [piece.image],
+      images: [piece.image, ...(piece.more ?? [])],
     })),
   ),
   ...extras,

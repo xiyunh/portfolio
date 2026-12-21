@@ -28,8 +28,12 @@ export default function TastingCard({
 }) {
   const panel = useRef<HTMLDivElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
-  const [shot, setShot] = useState(0);
+  // which picture is showing, remembered per chocolate so a new one starts at its first
+  const [shown, setShown] = useState({ id: item.id, n: 0 });
+  const shot = shown.id === item.id ? shown.n : 0;
+  const setShot = (n: number) => setShown({ id: item.id, n });
   const images = item.images ?? [];
+  const turn = (d: 1 | -1) => setShot((shot + d + images.length) % images.length);
   const yt = item.video ? youTubeId(item.video) : null;
   const no = String(number).padStart(2, "0");
 
@@ -137,18 +141,44 @@ export default function TastingCard({
 
             {images.length > 0 ? (
               <div className={yt || item.video ? "mt-3" : ""}>
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#efe6d8] md:aspect-square">
+                <div className="group relative aspect-[4/3] w-full overflow-hidden bg-[#efe6d8] md:aspect-square">
                   <Image
                     key={images[shot]}
                     src={images[shot]}
-                    alt={images.length > 1 ? `${item.title}, image ${shot + 1}` : item.title}
+                    alt={images.length > 1 ? `${item.title}, image ${shot + 1} of ${images.length}` : item.title}
                     fill
                     sizes="(min-width: 768px) 460px, 92vw"
                     className="object-contain"
                   />
+                  {images.length > 1 && (
+                    <>
+                      {/* clicking the picture itself goes to the next one */}
+                      <button
+                        type="button"
+                        onClick={() => turn(1)}
+                        aria-label="Next image"
+                        tabIndex={-1}
+                        className="absolute inset-0 cursor-pointer"
+                      />
+                      {([-1, 1] as const).map((d) => (
+                        <button
+                          key={d}
+                          type="button"
+                          onClick={() => turn(d)}
+                          aria-label={d === 1 ? "Next image" : "Previous image"}
+                          className={`absolute top-1/2 ${d === 1 ? "right-2" : "left-2"} flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-[#fbf6ec]/85 font-serif text-lg text-[#5c4320] shadow-sm transition hover:bg-[#fbf6ec] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#a98848]`}
+                        >
+                          {d === 1 ? "›" : "‹"}
+                        </button>
+                      ))}
+                      <span className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-[#fbf6ec]/85 px-2.5 py-0.5 font-serif text-xs tracking-[0.18em] text-[#5c4320]">
+                        {shot + 1} / {images.length}
+                      </span>
+                    </>
+                  )}
                 </div>
                 {images.length > 1 && (
-                  <div className="mt-3 flex gap-3">
+                  <div className="mt-3 flex gap-3 overflow-x-auto p-1">
                     {images.map((src, i) => (
                       <button
                         key={src}
@@ -156,7 +186,7 @@ export default function TastingCard({
                         onClick={() => setShot(i)}
                         aria-label={`Show image ${i + 1}`}
                         aria-pressed={i === shot}
-                        className={`relative h-14 w-14 overflow-hidden transition-opacity ${i === shot ? "outline outline-1 outline-offset-2 outline-[#a98848]" : "opacity-60 hover:opacity-100"}`}
+                        className={`relative h-14 w-14 shrink-0 overflow-hidden transition-opacity ${i === shot ? "outline outline-1 outline-offset-2 outline-[#a98848]" : "opacity-60 hover:opacity-100"}`}
                       >
                         <Image src={src} alt="" fill sizes="56px" className="object-cover" />
                       </button>
