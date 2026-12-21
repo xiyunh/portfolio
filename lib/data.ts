@@ -737,7 +737,7 @@ az_smoothed  = math.degrees(math.atan2(self._az_vec[1], self._az_vec[0]))`,
     year: "2025",
     description:
       "A two-axis pointer that aims an arrow at a chosen star and keeps it there as the sky turns. An Arduino converts the star's RA/Dec to altitude and azimuth from local sidereal time — J2000 day count, GMST, and the alt-az transform written from scratch — and drives two stepper motors, re-aiming every second and unwrapping azimuth so it never spins the long way around north.",
-    image: "/projects/star-compass-built.jpg",
+    image: "/projects/star-compass-cover.jpg",
     tech: [
       "Arduino",
       "C++",
