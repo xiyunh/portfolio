@@ -12,7 +12,11 @@ export const site = {
   email: "xiyunhu@ucla.edu",
   socials: [
     { label: "GitHub", icon: "github", href: "https://github.com/xiyunh" },
-    { label: "LinkedIn", icon: "linkedin", href: "https://www.linkedin.com/in/xiyun-hu/" },
+    {
+      label: "LinkedIn",
+      icon: "linkedin",
+      href: "https://www.linkedin.com/in/xiyun-hu/",
+    },
   ],
 };
 
@@ -22,13 +26,23 @@ export const site = {
 //   icon  — a logo from the simple-icons package, by its export name
 //   logo  — or your own file in public/logos/ (SVG or transparent PNG)
 // Logos are drawn in plain white. With neither, only the name is shown.
-export type Place = { name: string; what: string; icon?: string; logo?: string };
+export type Place = {
+  name: string;
+  what: string;
+  icon?: string;
+  logo?: string;
+};
 
-export const placesNote = "Places I've done research, programs and brand work with";
+export const placesNote =
+  "Places I've done research, programs and brand work with";
 
 export const places: Place[] = [
   { name: "Harvard & NASA", what: "research paper", icon: "siNasa" },
-  { name: "United Nations", what: "Starry Night initiative", icon: "siUnitednations" },
+  {
+    name: "United Nations",
+    what: "Starry Night initiative",
+    icon: "siUnitednations",
+  },
   { name: "Rocket Project at UCLA", what: "propulsion" },
   { name: "Penn Engineering Summer Academy", what: "robotics" },
   { name: "VT Cosmetics", what: "marketing & UGC" },
@@ -119,50 +133,180 @@ export const artGallery: ArtCategory[] = [
     id: "art-drawings",
     label: "Drawings & Digital",
     items: [
-      { title: "Heart Study", medium: "graphite", image: "/art/heart-study.jpg", w: 662, h: 800 },
-      { title: "Sailor Moon", medium: "colored pencil", image: "/art/sailor-moon.jpg", w: 646, h: 746 },
-      { title: "Reversible Octopi", medium: "colored pencil", image: "/art/octopus-plushies.jpg", w: 420, h: 436 },
-      { title: "Handsome Squidward", medium: "digital", image: "/art/handsome-squidward.jpg", w: 494, h: 512 },
-      { title: "Blender Creation", medium: "Blender", image: "/art/blender-street.jpg", w: 1600, h: 1000 },
+      {
+        title: "Heart Study",
+        medium: "graphite",
+        image: "/art/heart-study.jpg",
+        w: 662,
+        h: 800,
+      },
+      {
+        title: "Sailor Moon",
+        medium: "colored pencil",
+        image: "/art/sailor-moon.jpg",
+        w: 646,
+        h: 746,
+      },
+      {
+        title: "Reversible Octopi",
+        medium: "colored pencil",
+        image: "/art/octopus-plushies.jpg",
+        w: 420,
+        h: 436,
+      },
+      {
+        title: "Handsome Squidward",
+        medium: "digital",
+        image: "/art/handsome-squidward.jpg",
+        w: 494,
+        h: 512,
+      },
+      {
+        title: "Blender Creation",
+        medium: "Blender",
+        image: "/art/blender-street.jpg",
+        w: 1600,
+        h: 1000,
+      },
     ],
   },
   {
     id: "art-sculpture",
     label: "Sculpture & Craft",
     items: [
-      { title: "Hummingbird", medium: "papier-mache", image: "/art/hummingbird.jpg", w: 556, h: 484 },
-      { title: "Starry Night", medium: "clay relief", image: "/art/starry-night-relief.jpg", w: 674, h: 642 },
-      { title: "Koi", medium: "relief print block", image: "/art/koi-print.jpg", w: 674, h: 642 },
-      { title: "Blossom Dragon", medium: "origami & clay", image: "/art/origami-dragon.jpg", w: 674, h: 880 },
-      { title: "Paper Bouquets", medium: "origami", image: "/art/paper-bouquets.jpg", w: 268, h: 440 },
-      { title: "Lantern", medium: "assemblage", image: "/art/lantern.jpg", w: 652, h: 820 },
+      {
+        title: "Hummingbird",
+        medium: "papier-mache",
+        image: "/art/hummingbird.jpg",
+        w: 556,
+        h: 484,
+      },
+      {
+        title: "Starry Night",
+        medium: "clay relief",
+        image: "/art/starry-night-relief.jpg",
+        w: 674,
+        h: 642,
+      },
+      {
+        title: "Koi",
+        medium: "relief print block",
+        image: "/art/koi-print.jpg",
+        w: 674,
+        h: 642,
+      },
+      {
+        title: "Blossom Dragon",
+        medium: "origami & clay",
+        image: "/art/origami-dragon.jpg",
+        w: 674,
+        h: 880,
+      },
+      {
+        title: "Paper Bouquets",
+        medium: "origami",
+        image: "/art/paper-bouquets.jpg",
+        w: 268,
+        h: 440,
+      },
+      {
+        title: "Lantern",
+        medium: "assemblage",
+        image: "/art/lantern.jpg",
+        w: 652,
+        h: 820,
+      },
     ],
   },
   {
     id: "art-builds",
     label: "3D & Game Builds",
     items: [
-      { title: "Student of Swamp U", medium: "3D print, painted", image: "/art/figurine-painted.jpg", w: 1179, h: 1548 },
-      { title: "Student of Swamp U — sculpt", medium: "Blender", image: "/art/figurine-sculpt.jpg", w: 1179, h: 1440 },
-      { title: "Mansion Build", medium: "Bloxburg", image: "/art/bloxburg-mansion.jpg", w: 1402, h: 384 },
-      { title: "Commission 01", medium: "Roblox Studio", image: "/art/roblox-commission.jpg", w: 1600, h: 789 },
+      {
+        title: "Student of Swamp U",
+        medium: "3D print, painted",
+        image: "/art/figurine-painted.jpg",
+        w: 1179,
+        h: 1548,
+      },
+      {
+        title: "Student of Swamp U — sculpt",
+        medium: "Blender",
+        image: "/art/figurine-sculpt.jpg",
+        w: 1179,
+        h: 1440,
+      },
+      {
+        title: "Mansion Build",
+        medium: "Bloxburg",
+        image: "/art/bloxburg-mansion.jpg",
+        w: 1402,
+        h: 384,
+      },
+      {
+        title: "Commission 01",
+        medium: "Roblox Studio",
+        image: "/art/roblox-commission.jpg",
+        w: 1600,
+        h: 789,
+      },
     ],
   },
   {
     id: "art-design",
     label: "Design",
     items: [
-      { title: "bearly — hero", medium: "web design", image: "/art/bearly-hero.jpg", w: 1600, h: 782 },
-      { title: "bearly — collection", medium: "web design", image: "/art/bearly-collection.jpg", w: 1600, h: 821 },
+      {
+        title: "bearly",
+        medium: "web design",
+        image: "/art/bearly-hero.jpg",
+        w: 1600,
+        h: 782,
+        more: ["/art/bearly-collection.jpg"],
+      },
+      {
+        title: "Playlist Covers",
+        medium: "digital",
+        image: "/art/cd-01.jpg",
+        w: 938,
+        h: 934,
+        more: [
+          "/art/cd-02.jpg",
+          "/art/cd-03.jpg",
+          "/art/cd-04.jpg",
+          "/art/cd-05.jpg",
+          "/art/cd-06.jpg",
+          "/art/cd-07.jpg",
+          "/art/cd-08.jpg",
+        ],
+      },
     ],
   },
   {
     id: "art-odds",
     label: "Odds & Ends",
     items: [
-      { title: "Turtle Bread", medium: "bread", image: "/art/turtle-bread.jpg", w: 678, h: 800 },
-      { title: "Blossom Set", medium: "nail art", image: "/art/nail-art.jpg", w: 1179, h: 972 },
-      { title: "Foxtail", medium: "photo", image: "/art/foxtail.jpg", w: 400, h: 392 },
+      {
+        title: "Turtle Bread",
+        medium: "bread",
+        image: "/art/turtle-bread.jpg",
+        w: 678,
+        h: 800,
+      },
+      {
+        title: "Blossom Set",
+        medium: "nail art",
+        image: "/art/nail-art.jpg",
+        w: 1179,
+        h: 972,
+      },
+      {
+        title: "Foxtail",
+        medium: "photo",
+        image: "/art/foxtail.jpg",
+        w: 400,
+        h: 392,
+      },
     ],
   },
 ];
@@ -200,7 +344,13 @@ export type Project = {
 // For a chart or table, also give its pixel size (`w`, `h`): it is then shown
 // whole on a white panel instead of cropped to fill the slot.
 // `dark: true` puts it on a dark panel instead, for drawings with a dark background.
-export type StudyImage = { src?: string; caption?: string; w?: number; h?: number; dark?: boolean };
+export type StudyImage = {
+  src?: string;
+  caption?: string;
+  w?: number;
+  h?: number;
+  dark?: boolean;
+};
 export type Study = {
   /** one line laid over the cover image */
   tagline: string;
@@ -219,7 +369,14 @@ export const projects: Project[] = [
       "Hand it a reference photo — a Pinterest shot — and it works out where the camera stood. MoveNet pose estimation feeds a multi-hypothesis PnP solve against 3D body and head templates, recovering the camera's azimuth, elevation, distance, and framing. A live matcher then runs the same pipeline on the camera feed and issues drone directives — orbit, ascend, move closer — plus coaching for the subject, auto-capturing the moment the composition locks.",
     year: "2026",
     image: "/projects/pixi-code.png",
-    tech: ["Python", "OpenCV", "ONNX Runtime", "MoveNet", "PnP Pose Estimation", "MAVSDK-ready"],
+    tech: [
+      "Python",
+      "OpenCV",
+      "ONNX Runtime",
+      "MoveNet",
+      "PnP Pose Estimation",
+      "MAVSDK-ready",
+    ],
     source: "https://github.com/xiyunh/pixi",
     gradient: ["#cdb7f3", "#1f1a2e"],
     study: {
@@ -264,7 +421,13 @@ export const projects: Project[] = [
     description:
       "A two-layer ESP32-S3 board that reads capacitance and temperature — schematic, layout and bill of materials done in Fusion 360 Electronics, with 34 parts for $17.87.",
     image: "/projects/sensor-labels.jpg",
-    tech: ["Fusion 360 Electronics", "ESP32-S3", "FDC2214", "I2C", "PCB Layout"],
+    tech: [
+      "Fusion 360 Electronics",
+      "ESP32-S3",
+      "FDC2214",
+      "I2C",
+      "PCB Layout",
+    ],
     gradient: ["#e0483a", "#1a0f0e"],
     study: {
       tagline: "Capacitance and temperature on one small board.",
@@ -287,7 +450,8 @@ export const projects: Project[] = [
               w: 1050,
               h: 1510,
               dark: true,
-              caption: "Parts placed on the board in Fusion 360, before routing. The yellow lines are the connections still to be routed.",
+              caption:
+                "Parts placed on the board in Fusion 360, before routing. The yellow lines are the connections still to be routed.",
             },
             {
               src: "/projects/sensor-labels.jpg",
@@ -309,7 +473,8 @@ export const projects: Project[] = [
               w: 2000,
               h: 840,
               dark: true,
-              caption: "Schematic: the ESP32-S3 with its buttons, USB port and debug LEDs on the left, power management on the right.",
+              caption:
+                "Schematic: the ESP32-S3 with its buttons, USB port and debug LEDs on the left, power management on the right.",
             },
           ],
         },
@@ -325,7 +490,8 @@ export const projects: Project[] = [
               w: 2000,
               h: 880,
               dark: true,
-              caption: "Schematic: the temperature sensor (left) and the capacitance converter with its two tank circuits and clock.",
+              caption:
+                "Schematic: the temperature sensor (left) and the capacitance converter with its two tank circuits and clock.",
             },
           ],
         },
@@ -368,7 +534,9 @@ export const projects: Project[] = [
       sections: [
         {
           heading: "Overview",
-          body: ["Propulsion work for Rocket Project UCLA, analysing how engine performance changes across the design space."],
+          body: [
+            "Propulsion work for Rocket Project UCLA, analysing how engine performance changes across the design space.",
+          ],
           images: [{}],
         },
         {
@@ -381,7 +549,9 @@ export const projects: Project[] = [
         },
         {
           heading: "What it was used for",
-          body: ["The models and plots were used to tighten constraints on nozzle geometry, injector flow rate, and materials."],
+          body: [
+            "The models and plots were used to tighten constraints on nozzle geometry, injector flow rate, and materials.",
+          ],
           images: [{}],
         },
       ],
@@ -484,7 +654,8 @@ export const projects: Project[] = [
               src: "/projects/mnist-confusion.png",
               w: 736,
               h: 644,
-              caption: "Confusion matrix on the test set. Rows are the true digit, columns the predicted one.",
+              caption:
+                "Confusion matrix on the test set. Rows are the true digit, columns the predicted one.",
             },
           ],
         },
@@ -499,7 +670,13 @@ export const projects: Project[] = [
     description:
       "A two-axis pointer that aims an arrow at a chosen star and keeps it there as the sky turns. An Arduino converts the star's RA/Dec to altitude and azimuth from local sidereal time — J2000 day count, GMST, and the alt-az transform written from scratch — and drives two stepper motors, re-aiming every second and unwrapping azimuth so it never spins the long way around north.",
     image: "/projects/star-compass-code.png",
-    tech: ["Arduino", "C++", "AccelStepper", "28BYJ-48 Steppers", "Spherical Astronomy"],
+    tech: [
+      "Arduino",
+      "C++",
+      "AccelStepper",
+      "28BYJ-48 Steppers",
+      "Spherical Astronomy",
+    ],
     source: "https://github.com/xiyunh/starcompass",
     gradient: ["#a9c3f0", "#151b2b"],
     study: {
@@ -512,12 +689,16 @@ export const projects: Project[] = [
       sections: [
         {
           heading: "Overview",
-          body: ["A two-axis pointer that aims an arrow at a chosen star and keeps it there as the sky turns."],
+          body: [
+            "A two-axis pointer that aims an arrow at a chosen star and keeps it there as the sky turns.",
+          ],
           images: [{}],
         },
         {
           heading: "The problem",
-          body: ["A star does not hold still. As the sky turns, its altitude and azimuth keep changing, so a pointer has to keep re-aiming."],
+          body: [
+            "A star does not hold still. As the sky turns, its altitude and azimuth keep changing, so a pointer has to keep re-aiming.",
+          ],
         },
         {
           heading: "The approach",
@@ -528,7 +709,9 @@ export const projects: Project[] = [
         },
         {
           heading: "Motion",
-          body: ["Two stepper motors drive the pointer, re-aiming every second and unwrapping azimuth so it never spins the long way around north."],
+          body: [
+            "Two stepper motors drive the pointer, re-aiming every second and unwrapping azimuth so it never spins the long way around north.",
+          ],
           images: [{}, {}],
         },
       ],
@@ -542,7 +725,13 @@ export const projects: Project[] = [
     description:
       "A custom quadcopter built to find an object, fly to it, and pick it up on its own — a 3D-printed frame designed in Fusion 360 around a Pixhawk flight controller, with a camera and a servo-driven grabber positioned in its field of view.",
     image: "/projects/drone-flight.jpg",
-    tech: ["Pixhawk", "Fusion 360", "3D Printing", "FlySky RC", "Brushless Motors & ESCs"],
+    tech: [
+      "Pixhawk",
+      "Fusion 360",
+      "3D Printing",
+      "FlySky RC",
+      "Brushless Motors & ESCs",
+    ],
     gradient: ["#cdb7f3", "#1f1a2e"],
     study: {
       tagline: "Find it, fly to it, pick it up.",
@@ -550,17 +739,23 @@ export const projects: Project[] = [
       sections: [
         {
           heading: "Overview",
-          body: ["A custom quadcopter built to find an object, fly to it, and pick it up on its own."],
+          body: [
+            "A custom quadcopter built to find an object, fly to it, and pick it up on its own.",
+          ],
           images: [{}],
         },
         {
           heading: "The build",
-          body: ["The frame is 3D-printed, designed in Fusion 360 around a Pixhawk flight controller."],
+          body: [
+            "The frame is 3D-printed, designed in Fusion 360 around a Pixhawk flight controller.",
+          ],
           images: [{}, {}],
         },
         {
           heading: "Seeing and grabbing",
-          body: ["A camera looks for the object, and a servo-driven grabber is positioned in its field of view."],
+          body: [
+            "A camera looks for the object, and a servo-driven grabber is positioned in its field of view.",
+          ],
           images: [{}],
         },
       ],
@@ -574,7 +769,12 @@ export const projects: Project[] = [
     description:
       "A research paper on darkening low-Earth-orbit satellites with porous amorphous-carbon nanocoatings. I modelled the coating with a Bruggeman effective-medium approximation and the transfer-matrix method, swept porosity and thickness, and found an optimum (p ≈ 0.35, 625 nm) that cuts solar-weighted reflectance by 83% — a predicted ~2-magnitude dimming, more than double SpaceX's Darksat.",
     image: "/projects/satellite-paper-page-4.png",
-    tech: ["Thin-Film Optics", "Transfer-Matrix Method", "Bruggeman EMA", "Solar-Weighted Reflectance"],
+    tech: [
+      "Thin-Film Optics",
+      "Transfer-Matrix Method",
+      "Bruggeman EMA",
+      "Solar-Weighted Reflectance",
+    ],
     links: [
       {
         label: "Slides",
@@ -586,7 +786,10 @@ export const projects: Project[] = [
       tagline: "Darker satellites, from a coating 625 nm thick.",
       lead: "A research paper modelling porous amorphous-carbon nanocoatings as a way to make low-Earth-orbit satellites reflect less sunlight.",
       stats: [
-        { value: "83%", label: "less solar-weighted reflectance than bare aluminum" },
+        {
+          value: "83%",
+          label: "less solar-weighted reflectance than bare aluminum",
+        },
         { value: "1.96", label: "magnitudes dimmer per satellite, predicted" },
         { value: "625 nm", label: "optimal thickness" },
         { value: "0.35", label: "optimal porosity" },
@@ -625,7 +828,8 @@ export const projects: Project[] = [
               src: "/projects/satellite-fig1.png",
               w: 1588,
               h: 976,
-              caption: "Fig. 1. Solar-weighted reflectance against coating thickness for five porosities. All curves decay; none oscillate.",
+              caption:
+                "Fig. 1. Solar-weighted reflectance against coating thickness for five porosities. All curves decay; none oscillate.",
             },
           ],
         },
@@ -645,7 +849,8 @@ export const projects: Project[] = [
               src: "/projects/satellite-table1.png",
               w: 1136,
               h: 450,
-              caption: "Table 1. Simulation results at 150 nm for varying porosity.",
+              caption:
+                "Table 1. Simulation results at 150 nm for varying porosity.",
             },
           ],
         },
@@ -659,7 +864,8 @@ export const projects: Project[] = [
               src: "/projects/satellite-fig3.png",
               w: 1712,
               h: 976,
-              caption: "Fig. 3. SWR across porosity and thickness, with the optimum starred. Green is lower reflectance.",
+              caption:
+                "Fig. 3. SWR across porosity and thickness, with the optimum starred. Green is lower reflectance.",
             },
           ],
         },
@@ -689,7 +895,13 @@ export const projects: Project[] = [
       "A Wi-Fi-synchronized orchestra of robotic instruments built from scratch at Penn's Engineering Summer Academy — microcontrollers driving solenoids and servos on laser-cut and 3D-printed mechanisms, performing full songs live for a public showcase.",
     year: "2023",
     image: "/projects/orchestra-keyboard.jpg",
-    tech: ["Microcontrollers", "Solenoids & Servos", "Wi-Fi Sync", "Laser Cutting", "3D Printing"],
+    tech: [
+      "Microcontrollers",
+      "Solenoids & Servos",
+      "Wi-Fi Sync",
+      "Laser Cutting",
+      "3D Printing",
+    ],
     links: [
       { label: "Watch: Demons", href: "https://youtu.be/WiZxVXIdiMw" },
       { label: "Watch: We Care a Lot", href: "https://youtu.be/NbZ0bh51bEo" },
@@ -701,17 +913,23 @@ export const projects: Project[] = [
       sections: [
         {
           heading: "Overview",
-          body: ["A Wi-Fi-synchronized orchestra of robotic instruments built from scratch at Penn's Engineering Summer Academy."],
+          body: [
+            "A Wi-Fi-synchronized orchestra of robotic instruments built from scratch at Penn's Engineering Summer Academy.",
+          ],
           images: [{}],
         },
         {
           heading: "The build",
-          body: ["Microcontrollers drive solenoids and servos on laser-cut and 3D-printed mechanisms, kept in time with each other over Wi-Fi."],
+          body: [
+            "Microcontrollers drive solenoids and servos on laser-cut and 3D-printed mechanisms, kept in time with each other over Wi-Fi.",
+          ],
           images: [{}, {}],
         },
         {
           heading: "The performance",
-          body: ["The orchestra performed full songs live for a public showcase. Two of them are below."],
+          body: [
+            "The orchestra performed full songs live for a public showcase. Two of them are below.",
+          ],
         },
       ],
     },
