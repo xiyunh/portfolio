@@ -368,13 +368,13 @@ export type Study = {
 
 export const projects: Project[] = [
   {
-    slug: "pixi",
-    title: "Pixi — Composition-Matching Drone",
+    slug: "photo-matching-drone",
+    title: "Reference Photo Matching Drone",
     tags: ["Computer Vision", "Drones"],
     description:
-      "Hand it a reference photo — a Pinterest shot — and it works out where the camera stood. MoveNet pose estimation feeds a multi-hypothesis PnP solve against 3D body and head templates, recovering the camera's azimuth, elevation, distance, and framing. A live matcher then runs the same pipeline on the camera feed and issues drone directives — orbit, ascend, move closer — plus coaching for the subject, auto-capturing the moment the composition locks.",
+      "Hand it a reference photo and it works out where the camera stood. MoveNet pose estimation feeds a multi-hypothesis PnP solve against 3D body and head templates, recovering the camera's azimuth, elevation, distance, and framing. A live matcher then runs the same pipeline on the camera feed and issues drone directives — orbit, ascend, move closer — plus coaching for the subject, auto-capturing the moment the composition locks.",
     year: "2026",
-    image: "/projects/pixi-code.png",
+    image: "/projects/matching-drone-code.png",
     tech: [
       "Python",
       "OpenCV",
@@ -387,34 +387,96 @@ export const projects: Project[] = [
     gradient: ["#cdb7f3", "#1f1a2e"],
     study: {
       tagline: "Show it a photo. It finds where the camera stood.",
-      lead: "Pixi takes a reference photo, works out where the camera was, then guides a drone and its subject until the live shot matches.",
+      lead: "It takes a reference photo, works out where the camera was, then guides a drone and its subject until the live shot matches.",
+      stats: [
+        { value: "17", label: "body keypoints per frame" },
+        { value: "2", label: "pose solves: torso and head" },
+        { value: "8", label: "matching frames before it shoots" },
+      ],
       sections: [
         {
           heading: "Overview",
           body: [
-            "Hand it a reference photo — a Pinterest shot — and it works out where the camera stood. A live matcher then runs the same pipeline on the camera feed until the composition locks.",
+            "Hand it a reference photo and it works out where the camera stood. It then watches a live camera feed and says how to move until the composition matches, and takes the shot.",
+            "The code is two Python files. One analyses a picture and compares two analyses. The other is the live loop. For now the live loop runs on a webcam and a person carries out the moves; the matching logic is kept separate from the camera so a drone can take that person's place.",
           ],
-          images: [{}],
         },
         {
           heading: "The problem",
           body: [
-            "A reference photo shows the result, not how it was taken. Recreating it means knowing the camera's azimuth, elevation, distance, and framing relative to the subject.",
+            "A reference photo shows the result, not how it was taken. Recreating it means knowing where the camera was relative to the person: how far around them, how high, how far away, and how they sit in the frame.",
           ],
         },
         {
-          heading: "The approach",
+          heading: "Step 1: find the body",
           body: [
-            "MoveNet pose estimation feeds a multi-hypothesis PnP solve against 3D body and head templates, recovering the camera's azimuth, elevation, distance, and framing.",
+            "Each image goes through MoveNet Thunder, a single-person pose model, run with ONNX Runtime. The image is letterboxed to 256 × 256 and the model returns 17 keypoints (nose, eyes, ears, shoulders, elbows, wrists, hips, knees, ankles), each with a confidence. Anything under 0.30 is ignored.",
           ],
-          images: [{}, {}],
         },
         {
-          heading: "Live matching",
+          heading: "Step 2: where the camera stood",
           body: [
-            "The matcher runs the same pipeline on the camera feed and issues drone directives — orbit, ascend, move closer — plus coaching for the subject. It auto-captures the moment the composition locks.",
+            "Nine of those points barely move relative to each other: nose, eyes, ears, shoulders and hips. The code holds a small 3D template of where they sit on a body. Given the 2D points in the photo and the 3D template, a perspective-n-point (PnP) solve finds the camera position that would project one onto the other. At least five of the nine must be visible.",
+            "The camera position is then expressed in the person's own frame as two angles and a distance. Azimuth is how far around the person the camera is: 0° is straight in front, +90° is at their right, 180° is behind. Elevation is how far above or below: positive is a high angle.",
+            "The focal length is not known for a photo off the internet, so it is assumed to be 1.2 times the image width. The distance that comes out is relative, not in metres, but the same assumption is used for the reference and the live feed, so the bias cancels when the two are compared.",
           ],
-          images: [{}],
+          code: `C    = -Rᵀ · t                       # camera centre in the person's frame
+dist = |C|
+az   = atan2(-C.x, C.z)                # + = camera at the person's right
+el   = asin(C.y / dist)                # + = camera above`,
+        },
+        {
+          heading: "Step 3: front or back",
+          body: [
+            "Shoulders and hips are nearly flat, so a view from the front and its mirror from behind project almost the same points. A single solve can land on either.",
+            "The solver therefore starts from four azimuths (0°, 90°, 180°, −90°) and also solves the mirror of every distinct answer, so both sides are always in the pool. Two cues then vote for front or back: which shoulder appears on which side of the image, and whether the eyes and nose are clearly visible. They are treated as votes, not verdicts, because MoveNet can swap left and right labels on someone facing away. The votes are overruled only when the other side fits more than 1.5 times better.",
+            "When both sides fit about equally, the second answer is kept as an alternative and the result is marked low-confidence.",
+          ],
+        },
+        {
+          heading: "Step 4: the head",
+          body: [
+            "A second, smaller solve uses only nose, eyes and ears against a head template. It gives head yaw and pitch in the same convention, and from those how far the head is turned relative to the body.",
+            "With so few points this solve is easy to fool, so it is thrown out unless at least four points are visible and the fit error is under half the size of the head in the image.",
+          ],
+        },
+        {
+          heading: "The shot spec",
+          body: [
+            "Everything is collected into one record per image: azimuth, elevation, relative distance, head yaw and pitch, how tall the subject is as a fraction of the frame, where they are centred, and the shot type. Shot type comes from the lowest joints in view: ankles mean full body, knees three-quarter, hips half body, otherwise a close-up.",
+          ],
+        },
+        {
+          heading: "Comparing two shots",
+          body: [
+            "The compare step subtracts the live spec from the reference and turns each difference into an instruction once it passes a threshold. More than 8° of azimuth becomes an orbit, more than 5° of elevation becomes ascend or descend, a 6% difference in subject height becomes move closer or move back, and an 8% offset in centring becomes a yaw or strafe.",
+            "Head differences become coaching for the person instead of moves for the camera: turn your head past 12°, tilt your chin past 10°. When no camera move is left, the instruction list is just: hold and shoot.",
+          ],
+          code: `d_az = (ref["azimuth_deg"] - live["azimuth_deg"] + 180) % 360 - 180
+d_el = ref["elevation_deg"] - live["elevation_deg"]
+d_h  = ref["subject_height_frac"] - live["subject_height_frac"]
+
+if abs(d_az) > 8:  moves.append(f"orbit toward subject {'right' if d_az > 0 else 'left'} {abs(d_az):.0f} deg")
+if abs(d_el) > 5:  moves.append(f"{'ascend' if d_el > 0 else 'descend'} ({abs(d_el):.0f} deg)")
+if abs(d_h) > 0.06: moves.append("move closer" if d_h > 0 else "move back")`,
+        },
+        {
+          heading: "The live loop",
+          body: [
+            "The reference is analysed once. Every camera frame then goes through the same pipeline and is compared against it. The live window draws the skeleton, both specs, the current instructions and a score bar.",
+            "Raw per-frame angles jitter, so they are smoothed with a moving average. Azimuth is averaged as a point on a circle (its cosine and sine) so that going from 359° to 1° does not swing through 180°. If a frame is ambiguous between front and back, it is resolved toward the previous estimate.",
+            "It takes the picture only when the instruction list has been clear for 8 frames in a row, then waits 45 frames before it can shoot again. It triggers on the list being clear, not on the overall score, because a score can pass while one axis still needs a move. The saved frame is the clean one, without the overlay.",
+          ],
+          code: `# smooth azimuth as a unit vector, not as a number
+v = np.array([math.cos(az), math.sin(az)])
+self._az_vec = (1 - a) * self._az_vec + a * v          # a = 0.35
+az_smoothed  = math.degrees(math.atan2(self._az_vec[1], self._az_vec[0]))`,
+        },
+        {
+          heading: "Where it stands",
+          body: [
+            "The matcher works end to end on a webcam, with a person as the thing that moves. The class that does the matching only takes frames in and gives state out, so replacing the webcam with a drone's video link and sending velocity commands through MAVSDK is the remaining step.",
+          ],
         },
       ],
     },
