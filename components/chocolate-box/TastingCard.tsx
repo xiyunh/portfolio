@@ -120,7 +120,7 @@ export default function TastingCard({
           </svg>
         </button>
 
-        <div className="grid gap-8 p-8 pt-10 sm:p-12 md:grid-cols-[1.02fr_1fr] md:gap-12">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-8 p-8 pt-10 sm:p-12 md:grid-cols-[minmax(0,1.02fr)_minmax(0,1fr)] md:gap-12">
           {/* plate */}
           <div>
             {yt || item.video ? (

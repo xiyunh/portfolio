@@ -13,7 +13,7 @@
 import { artGallery } from "./data";
 
 /** Chocolates per row: on wide screens, and on tall (phone) screens. */
-export const BOX_COLUMNS = { wide: 5, tall: 4 };
+export const BOX_COLUMNS = { wide: 7, tall: 4 };
 
 /** The chocolate models, defined in components/chocolate-box/confections.ts. */
 export type ChocolateKind =
@@ -69,10 +69,34 @@ export type Chocolate = {
 
 /** Which chocolate goes in each slot, left to right, top to bottom. */
 const assortment: ChocolateKind[] = [
-  "dome-drizzle", "flower", "lily-square", "sculpted-swirl", "heart",
-  "ridged", "shell", "berry-dome", "white-drizzle", "square-gold",
-  "pearl-square", "swirl", "hex", "coffee-dome", "blossom",
-  "nut-dome", "rosette", "caramel-cup", "ruby-swirl", "dark-heart",
+  "dome-drizzle",
+  "flower",
+  "lily-square",
+  "sculpted-swirl",
+  "heart",
+  "ridged",
+  "shell",
+  "berry-dome",
+  "white-drizzle",
+  "square-gold",
+  "pearl-square",
+  "swirl",
+  "hex",
+  "coffee-dome",
+  "blossom",
+  "nut-dome",
+  "rosette",
+  "caramel-cup",
+  "ruby-swirl",
+  "dark-heart",
+  "pearl",
+  "nut-square",
+  "pyramid",
+  "gilded",
+  "bar-drizzle",
+  "truffle",
+  "flower",
+  "sculpted-swirl",
 ];
 
 const extras: Chocolate[] = [];
