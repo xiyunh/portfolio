@@ -830,41 +830,88 @@ stepper2.moveTo(lround(azUnwrapped    * STEPS_PER_DEGREE));   // azimuth`,
     title: "Autonomous Drone",
     tags: ["Robotics", "Autonomy"],
     year: "2025",
+    collaborators: [
+      "Inderpreet Singh",
+      "Miguel Marasigan",
+      "Ruth Qiao",
+      "Lisa Lee",
+    ],
     description:
       "A custom quadcopter built to find an object, fly to it, and pick it up on its own — a 3D-printed frame designed in Fusion 360 around a Pixhawk flight controller, with a camera and a servo-driven grabber positioned in its field of view.",
-    image: "/projects/drone-flight.jpg",
+    image: "/projects/drone-bench.jpg",
     tech: [
       "Pixhawk",
       "Fusion 360",
       "3D Printing",
       "FlySky RC",
       "Brushless Motors & ESCs",
+      "EMAX ECO II 2306",
     ],
     gradient: ["#cdb7f3", "#1f1a2e"],
     study: {
       tagline: "Find it, fly to it, pick it up.",
       lead: "A custom quadcopter built to find an object, fly to it, and pick it up on its own.",
+      stats: [
+        { value: "4", label: "motors, EMAX ECO II 2306" },
+        { value: "3", label: "blades per propeller" },
+        { value: "5", label: "people on the team" },
+      ],
       sections: [
         {
           heading: "Overview",
           body: [
-            "A custom quadcopter built to find an object, fly to it, and pick it up on its own.",
+            "A custom quadcopter built to find an object, fly to it, and pick it up on its own. We built it as a team of five, under the name Team Stability.",
           ],
-          images: [{}],
+          images: [
+            {
+              src: "/projects/drone-bench.jpg",
+              w: 776,
+              h: 1034,
+              dark: true,
+              caption: "The drone on the bench during assembly.",
+            },
+            {
+              src: "/projects/drone-flight.jpg",
+              w: 1179,
+              h: 737,
+              dark: true,
+              caption: "In the air, with the grabber hanging below.",
+            },
+          ],
+        },
+        {
+          heading: "Goals",
+          body: [
+            "For the final design review we set five targets: correct calibration, good stability, reliability, a build that is electrically and mechanically sound, and a drone that flies.",
+          ],
         },
         {
           heading: "The build",
           body: [
-            "The frame is 3D-printed, designed in Fusion 360 around a Pixhawk flight controller.",
+            "The frame is 3D-printed, designed in Fusion 360 around a Pixhawk flight controller. A camera looks for the object, and a servo-driven grabber is positioned in its field of view.",
+            "The motors are EMAX ECO II 2306 units supplied by the instructor. For propellers we chose three-blade ones over two-blade, for more blades on the same motor.",
           ],
-          images: [{}, {}],
+          images: [
+            {
+              src: "/projects/drone-thrust-power.png",
+              w: 905,
+              h: 563,
+              caption:
+                "Thrust against power across our eight tests (T1 to T8).",
+            },
+          ],
         },
         {
-          heading: "Seeing and grabbing",
+          heading: "What went wrong",
           body: [
-            "A camera looks for the object, and a servo-driven grabber is positioned in its field of view.",
+            "At the review flight the drone lifted off and came straight back down. Two things caused it: the arms were not screwed down tightly enough, and the calibration was off.",
           ],
-          images: [{}],
+        },
+        {
+          heading: "Next time",
+          body: [
+            "Hold the arms with properly tightened bolts and less tape, calibrate the drone more carefully, and tie down the wiring and electronics better.",
+          ],
         },
       ],
     },
@@ -1022,21 +1069,7 @@ stepper2.moveTo(lround(azUnwrapped    * STEPS_PER_DEGREE));   // azimuth`,
         {
           heading: "Overview",
           body: [
-            "A Wi-Fi-synchronized orchestra of robotic instruments built from scratch at Penn's Engineering Summer Academy.",
-          ],
-          images: [{}],
-        },
-        {
-          heading: "The build",
-          body: [
-            "Microcontrollers drive solenoids and servos on laser-cut and 3D-printed mechanisms, kept in time with each other over Wi-Fi.",
-          ],
-          images: [{}, {}],
-        },
-        {
-          heading: "The performance",
-          body: [
-            "The orchestra performed full songs live for a public showcase. Two of them are below.",
+            "Microcontrollers drive solenoids and servos on laser-cut and 3D-printed mechanisms, kept in time with each other over Wi-Fi. The orchestra performed full songs live for a public showcase; two of them are below.",
           ],
         },
       ],
