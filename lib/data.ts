@@ -357,7 +357,13 @@ export type Study = {
   /** a sentence or two under the cover */
   lead: string;
   stats?: { value: string; label: string }[];
-  sections: { heading: string; body: string[]; images?: StudyImage[] }[];
+  /** `code` is an optional block of formulas or code, shown in monospace under the text */
+  sections: {
+    heading: string;
+    body: string[];
+    code?: string;
+    images?: StudyImage[];
+  }[];
 };
 
 export const projects: Project[] = [
@@ -669,7 +675,7 @@ export const projects: Project[] = [
     year: "2025",
     description:
       "A two-axis pointer that aims an arrow at a chosen star and keeps it there as the sky turns. An Arduino converts the star's RA/Dec to altitude and azimuth from local sidereal time — J2000 day count, GMST, and the alt-az transform written from scratch — and drives two stepper motors, re-aiming every second and unwrapping azimuth so it never spins the long way around north.",
-    image: "/projects/star-compass-code.png",
+    image: "/projects/star-compass-built.jpg",
     tech: [
       "Arduino",
       "C++",
@@ -718,19 +724,72 @@ export const projects: Project[] = [
           heading: "The problem",
           body: [
             "A star does not hold still. As the sky turns, its altitude and azimuth keep changing, so a pointer has to keep re-aiming.",
+            "Star catalogues do not list where to point. They give each star a fixed address on the sky: right ascension (RA), which works like longitude, and declination (Dec), which works like latitude. A pointer on a table needs something else: altitude, the angle up from the horizon, and azimuth, the compass bearing measured from north through east. The code's whole job is to turn the first pair into the second for one place and one moment, over and over.",
           ],
         },
         {
-          heading: "The approach",
+          heading: "Step 1: what time is it",
           body: [
-            "An Arduino converts the star's RA/Dec to altitude and azimuth from local sidereal time. The J2000 day count, GMST, and the alt-az transform are written from scratch.",
+            "The board has no clock, so the sketch reads the date and time it was compiled, shifts that from local time to UTC, and adds the milliseconds since power-on.",
+            "Astronomy formulas count time in days since J2000.0, noon on 1 January 2000. The code works out the Julian day number with whole-number arithmetic and keeps the result as two parts, a whole day count and a fraction of a day. On small Arduino boards a double is only 32 bits, and a full Julian date of about 2.46 million would lose the seconds entirely.",
+          ],
+          code: `// Julian day number from the calendar date, in integers only
+long jdn = (1461L * (year + 4716)) / 4 + (306001L * (month + 1)) / 10000 + day + B - 1524;
+
+dayInt  = jdn - 2451546L;        // whole days since J2000.0
+dayFrac = hoursUT / 24.0 + 0.5;  // fraction of a day`,
+        },
+        {
+          heading: "Step 2: how far the sky has turned",
+          body: [
+            "Sidereal time measures the Earth's rotation against the stars instead of the Sun. Greenwich mean sidereal time (GMST) grows by 360.98564736629° a day, a little more than one full turn, which is why stars rise about four minutes earlier each night.",
+            "Adding the observer's longitude gives local sidereal time (LST): the right ascension that is crossing overhead right now. The whole turns are dropped before any floating-point maths happens, again to protect precision.",
+          ],
+          code: `GMST = 280.46061837
+     + fmod(0.98564736629 * dayInt, 360)   // whole days: only the remainder matters
+     + 360.98564736629 * dayFrac
+     + 0.000387933 * T*T - T*T*T / 38710000    // T = centuries since J2000
+
+LST  = (GMST + longitude) mod 360`,
+        },
+        {
+          heading: "Step 3: from star coordinates to a direction",
+          body: [
+            "The hour angle (HA) is how far the star has moved past the overhead line: local sidereal time minus the star's right ascension. With the hour angle, the star's declination and the observer's latitude, two formulas from spherical trigonometry give altitude and azimuth.",
+            "Azimuth uses atan2 so the answer lands in the right quadrant without extra sign checks, and so there is no division by zero when the star is straight overhead. An earlier version used acos and had the east and west sides swapped.",
+            "If the altitude comes out negative the star is below the horizon, and the serial log says so.",
+          ],
+          code: `HA = LST - RA
+
+sin(alt) = sin(Dec)·sin(lat) + cos(Dec)·cos(lat)·cos(HA)
+
+az = atan2( -cos(Dec)·sin(HA),
+             sin(Dec)·cos(lat) - cos(Dec)·sin(lat)·cos(HA) )    // 0° = north, 90° = east`,
+          images: [
+            {
+              src: "/projects/star-compass-code.png",
+              w: 2400,
+              h: 1500,
+              dark: true,
+              caption: "The conversion function in the sketch.",
+            },
           ],
         },
         {
-          heading: "Motion",
+          heading: "Driving the motors",
           body: [
-            "Two stepper motors drive the pointer, re-aiming every second and unwrapping azimuth so it never spins the long way around north.",
+            "Each 28BYJ-48 stepper runs in half-step mode through a ULN2003 driver, at 4,096 half-steps per turn, or about 11.4 steps per degree. One motor takes the altitude, the other the azimuth, and the AccelStepper library ramps them up and down.",
+            "The star's position is recomputed once a second. The trigonometry and serial printing are slow on a small board, so they stay out of the main loop, which does nothing but step the motors as often as it can.",
+            "Azimuth is kept as a running, unwrapped angle. When the star crosses north and the bearing jumps from 359° to 1°, the code sees a change of 2° and moves 2°, instead of spinning 358° back the long way.",
+            "The motors have no encoders, so wherever they sit at power-on is treated as zero. Before switching on, the pointer is set level and facing north.",
           ],
+          code: `double d = targetAzimuth - lastAz;
+if (d >  180.0) d -= 360.0;
+if (d < -180.0) d += 360.0;
+azUnwrapped += d;
+
+stepper.moveTo (lround(targetAltitude * STEPS_PER_DEGREE));   // altitude
+stepper2.moveTo(lround(azUnwrapped    * STEPS_PER_DEGREE));   // azimuth`,
         },
         {
           heading: "The build",

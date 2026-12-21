@@ -149,6 +149,11 @@ export default async function ProjectPage({ params }: { params: Params }) {
                 <p key={para}>{para}</p>
               ))}
             </div>
+            {sec.code && (
+              <pre className="mt-6 max-w-3xl overflow-x-auto rounded-2xl border border-line bg-surface p-5 font-mono text-[13px] leading-relaxed text-foreground/85">
+                <code>{sec.code}</code>
+              </pre>
+            )}
             {sec.images && sec.images.length > 0 && (
               <div className={`mt-8 grid items-start gap-6 ${sec.images.length > 1 ? "sm:grid-cols-2" : ""}`}>
                 {sec.images.map((img, i) => (
